@@ -1,0 +1,35 @@
+@startuml forwardlist
+
+class Node {
+  - string person
+  - Node* next
+}
+
+class ForwardList {
+  - Node* head
+  + ForwardList()
+  + ~ForwardList()
+  + CreateFL(string keyBegin) : void
+  + AddBegin(string key) : void
+  + AddEnd(string key) : void
+  + print() : void
+  + GetHead() : string
+  + GetTail() : string
+  + GetLength() : int
+  + SearchNode(const string& name) : bool
+  + DeleteHead() : void
+  + DeleteTail() : void
+  + DeleteNode(const string& name) : void
+  + Delete() : void
+  + AddToEnd(const string& value) : void
+  + DeleteFront() : void
+  + DeleteEnd() : void
+  + AddAfter(const string& targetValue, const string& newValue) : void
+  + AddBefore(const string& targetValue, const string& newValue) : void
+  + serializeForwardList(int& outSize) : char*
+  + deserializeForwardList(const char* data, int size) : void
+  + forwardListToJSON(const string& name, json& output) : void
+}
+
+ForwardList --> Node : contains
+@enduml

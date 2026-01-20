@@ -1,0 +1,26 @@
+@startuml stack
+
+class SNode {
+  - string ingredient
+  - SNode* next
+  + SNode(const string& ing)
+}
+
+class Stack {
+  - SNode* head
+  + Stack()
+  + Stack(const string& name, const json& input)
+  + ~Stack()
+  + CreateSNode(string key) : SNode*
+  + push(string data) : void
+  + pop() : void
+  + print() : void
+  + peek() : string
+  + EatBurger() : void
+  + serializeStack(int& outSize) : char*
+  + deserializeStack(const char* data, int size) : void
+  + stackToJSON(const string& name, json& output) : void
+}
+
+Stack --> SNode : contains
+@enduml

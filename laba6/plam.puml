@@ -1,0 +1,60 @@
+@startuml
+skinparam wrapWidth 200
+skinparam linetype ortho
+
+' Entities (tables)
+entity "locations" as locations {
+  + id: SERIAL (PK)
+  --
+  name: VARCHAR(100)
+  description: TEXT
+}
+
+entity "characters" as characters {
+  + id: SERIAL (PK)
+  --
+  name: VARCHAR(100)
+  species: VARCHAR(50)
+  alignment: VARCHAR(20)
+  clan_or_group: VARCHAR(50)
+}
+
+entity "episodes" as episodes {
+  + id: SERIAL (PK)
+  --
+  title: VARCHAR(150)
+  season: INT
+  episode_number: INT
+  air_date: DATE
+  location_id: INT (FK → locations.id)
+}
+
+entity "episode_characters" as ep_chars {
+  + episode_id: INT (PK FK → episodes.id)
+  + character_id: INT (PK, FK → characters.id)
+}
+
+entity "artifacts" as artifacts {
+  + id: SERIAL (PK)
+  --
+  name: VARCHAR(100)
+  owner_id: INT (FK → characters.id)
+  description: TEXT
+}
+
+entity "recipes" as recipes {
+  + id: SERIAL (PK)
+  --
+  name: VARCHAR(100)
+  ingredients: TEXT
+  effect: VARCHAR(100)
+  creator_id: INT (FK → characters.id)
+}
+
+' Relationships
+locations ||--o{ episodes : "содержит"
+characters ||--o{ ep_chars : "участвует в"
+episodes ||--o{ ep_chars : "включает"
+characters ||--o{ artifacts : "владеет"
+characters ||--o{ recipes : "создал"
+@enduml

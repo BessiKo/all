@@ -1,0 +1,3640 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>Go: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">Go/main.go (0.0%)</option>
+				
+				<option value="file1">Go/structures/array.go (90.5%)</option>
+				
+				<option value="file2">Go/structures/chains.go (86.4%)</option>
+				
+				<option value="file3">Go/structures/doublelist.go (89.1%)</option>
+				
+				<option value="file4">Go/structures/forwardlist.go (88.8%)</option>
+				
+				<option value="file5">Go/structures/open.go (88.0%)</option>
+				
+				<option value="file6">Go/structures/queue.go (86.4%)</option>
+				
+				<option value="file7">Go/structures/stack.go (95.0%)</option>
+				
+				<option value="file8">Go/structures/tree.go (86.8%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "encoding/json"
+        "fmt"
+        "os"
+        "strconv"
+        "strings"
+)
+
+// AppState хранит все структуры данных
+type AppState struct {
+        Arrays       map[string][]interface{} `json:"arrays"`
+        Sets         map[string][]string      `json:"sets"`
+        DoubleLists  map[string][]string      `json:"doublelists"`
+        ForwardLists map[string][]string      `json:"forwardlists"`
+        OpenSets     map[string][]string      `json:"opensets"`
+        Queues       map[string][]string      `json:"queues"`
+        Stacks       map[string][]string      `json:"stacks"`
+        Trees        map[string][]int         `json:"trees"`
+}
+
+// Command представляет команду из строки --query
+type Command struct {
+        Name string
+        Args []string
+}
+
+func parseQuery(query string) *Command <span class="cov0" title="0">{
+        parts := strings.Fields(query)
+        if len(parts) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">name := parts[0]
+        args := parts[1:]
+        return &amp;Command{Name: strings.ToUpper(name), Args: args}</span>
+}
+
+func loadState(filename string) (*AppState, error) <span class="cov0" title="0">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                if os.IsNotExist(err) </span><span class="cov0" title="0">{
+                        return &amp;AppState{
+                                Arrays:       make(map[string][]interface{}),
+                                Sets:         make(map[string][]string),
+                                DoubleLists:  make(map[string][]string),
+                                ForwardLists: make(map[string][]string),
+                                OpenSets:     make(map[string][]string),
+                                Queues:       make(map[string][]string),
+                                Stacks:       make(map[string][]string),
+                                Trees:        make(map[string][]int),
+                        }, nil
+                }</span>
+                <span class="cov0" title="0">return nil, err</span>
+        }
+        <span class="cov0" title="0">defer file.Close()
+
+        var state AppState
+        decoder := json.NewDecoder(file)
+        if err := decoder.Decode(&amp;state); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">return &amp;state, nil</span>
+}
+
+func saveState(filename string, state *AppState) error <span class="cov0" title="0">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">defer file.Close()
+
+        encoder := json.NewEncoder(file)
+        encoder.SetIndent("", "  ")
+        return encoder.Encode(state)</span>
+}
+
+// --- ARRAY ---
+func createArray(state *AppState, name string, size int) <span class="cov0" title="0">{
+        if state.Arrays == nil </span><span class="cov0" title="0">{
+                state.Arrays = make(map[string][]interface{})
+        }</span>
+        <span class="cov0" title="0">state.Arrays[name] = make([]interface{}, size)</span>
+}
+
+func addToArray(state *AppState, name, value string) error <span class="cov0" title="0">{
+        if state.Arrays == nil </span><span class="cov0" title="0">{
+                state.Arrays = make(map[string][]interface{})
+        }</span>
+        <span class="cov0" title="0">if _, exists := state.Arrays[name]; !exists </span><span class="cov0" title="0">{
+                // Создаем массив с одним элементом
+                state.Arrays[name] = []interface{}{}
+        }</span>
+        <span class="cov0" title="0">var val interface{} = value
+        if num, err := strconv.Atoi(value); err == nil </span><span class="cov0" title="0">{
+                val = num
+        }</span>
+        <span class="cov0" title="0">state.Arrays[name] = append(state.Arrays[name], val)
+        return nil</span>
+}
+
+func getFromArray(state *AppState, name string, index int) (interface{}, error) <span class="cov0" title="0">{
+        arr, exists := state.Arrays[name]
+        if !exists </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("array %s not found", name)
+        }</span>
+        <span class="cov0" title="0">if index &lt; 0 || index &gt;= len(arr) </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("index %d out of range", index)
+        }</span>
+        <span class="cov0" title="0">return arr[index], nil</span>
+}
+
+func printArray(state *AppState, name string) <span class="cov0" title="0">{
+        arr, exists := state.Arrays[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("Array %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">if len(arr) == 0 </span><span class="cov0" title="0">{
+                fmt.Println("Array is empty")
+                return
+        }</span>
+        <span class="cov0" title="0">for i, v := range arr </span><span class="cov0" title="0">{
+                fmt.Printf("%d) %v\n", i+1, v)
+        }</span>
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+// SET (C)
+func createSet(state *AppState, name string) <span class="cov0" title="0">{
+        if state.Sets == nil </span><span class="cov0" title="0">{
+                state.Sets = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">state.Sets[name] = []string{}</span>
+}
+
+func putToSet(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.Sets == nil </span><span class="cov0" title="0">{
+                state.Sets = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">set, exists := state.Sets[name]
+        if !exists </span><span class="cov0" title="0">{
+                set = []string{}
+        }</span>
+        // Проверяем дубликат
+        <span class="cov0" title="0">for _, v := range set </span><span class="cov0" title="0">{
+                if v == value </span><span class="cov0" title="0">{
+                        return
+                }</span>
+        }
+        <span class="cov0" title="0">state.Sets[name] = append(set, value)</span>
+}
+
+func printSet(state *AppState, name string) <span class="cov0" title="0">{
+        set, exists := state.Sets[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("Set %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Printf("Set %s: ", name)
+        for i, v := range set </span><span class="cov0" title="0">{
+                if i &gt; 0 </span><span class="cov0" title="0">{
+                        fmt.Print(", ")
+                }</span>
+                <span class="cov0" title="0">fmt.Print(v)</span>
+        }
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+//  DOUBLELIST (D) 
+func createDoubleList(state *AppState, name string) <span class="cov0" title="0">{
+        if state.DoubleLists == nil </span><span class="cov0" title="0">{
+                state.DoubleLists = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">state.DoubleLists[name] = []string{}</span>
+}
+
+func addBeginDoubleList(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.DoubleLists == nil </span><span class="cov0" title="0">{
+                state.DoubleLists = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">list, exists := state.DoubleLists[name]
+        if !exists </span><span class="cov0" title="0">{
+                list = []string{}
+        }</span>
+        <span class="cov0" title="0">state.DoubleLists[name] = append([]string{value}, list...)</span>
+}
+
+func addEndDoubleList(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.DoubleLists == nil </span><span class="cov0" title="0">{
+                state.DoubleLists = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">list, exists := state.DoubleLists[name]
+        if !exists </span><span class="cov0" title="0">{
+                list = []string{}
+        }</span>
+        <span class="cov0" title="0">state.DoubleLists[name] = append(list, value)</span>
+}
+
+func printDoubleList(state *AppState, name string) <span class="cov0" title="0">{
+        list, exists := state.DoubleLists[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("DoubleList %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Println("Streets list:")
+        for _, v := range list </span><span class="cov0" title="0">{
+                fmt.Print(v, " ")
+        }</span>
+}
+
+// FORWARDLIST (F)
+func createForwardList(state *AppState, name string) <span class="cov0" title="0">{
+        if state.ForwardLists == nil </span><span class="cov0" title="0">{
+                state.ForwardLists = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">state.ForwardLists[name] = []string{}</span>
+}
+
+func addBeginForwardList(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.ForwardLists == nil </span><span class="cov0" title="0">{
+                state.ForwardLists = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">list, exists := state.ForwardLists[name]
+        if !exists </span><span class="cov0" title="0">{
+                list = []string{}
+        }</span>
+        <span class="cov0" title="0">state.ForwardLists[name] = append([]string{value}, list...)</span>
+}
+
+func addEndForwardList(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.ForwardLists == nil </span><span class="cov0" title="0">{
+                state.ForwardLists = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">list, exists := state.ForwardLists[name]
+        if !exists </span><span class="cov0" title="0">{
+                list = []string{}
+        }</span>
+        <span class="cov0" title="0">state.ForwardLists[name] = append(list, value)</span>
+}
+
+func printForwardList(state *AppState, name string) <span class="cov0" title="0">{
+        list, exists := state.ForwardLists[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("ForwardList %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Println("Happy friend")
+        for _, v := range list </span><span class="cov0" title="0">{
+                fmt.Print(v, " ")
+        }</span>
+}
+
+//  OPENSET (O) 
+func createOpenSet(state *AppState, name string) <span class="cov0" title="0">{
+        if state.OpenSets == nil </span><span class="cov0" title="0">{
+                state.OpenSets = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">state.OpenSets[name] = []string{}</span>
+}
+
+func putToOpenSet(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.OpenSets == nil </span><span class="cov0" title="0">{
+                state.OpenSets = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">set, exists := state.OpenSets[name]
+        if !exists </span><span class="cov0" title="0">{
+                set = []string{}
+        }</span>
+        // Проверяем дубликат
+        <span class="cov0" title="0">for _, v := range set </span><span class="cov0" title="0">{
+                if v == value </span><span class="cov0" title="0">{
+                        return
+                }</span>
+        }
+        <span class="cov0" title="0">state.OpenSets[name] = append(set, value)</span>
+}
+
+func printOpenSet(state *AppState, name string) <span class="cov0" title="0">{
+        set, exists := state.OpenSets[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("OpenSet %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Printf("OpenSet %s: ", name)
+        for i, v := range set </span><span class="cov0" title="0">{
+                if i &gt; 0 </span><span class="cov0" title="0">{
+                        fmt.Print(", ")
+                }</span>
+                <span class="cov0" title="0">fmt.Print(v)</span>
+        }
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+// QUEUE (Q) 
+func createQueue(state *AppState, name string) <span class="cov0" title="0">{
+        if state.Queues == nil </span><span class="cov0" title="0">{
+                state.Queues = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">state.Queues[name] = []string{}</span>
+}
+
+func pushQueue(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.Queues == nil </span><span class="cov0" title="0">{
+                state.Queues = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">queue, exists := state.Queues[name]
+        if !exists </span><span class="cov0" title="0">{
+                queue = []string{}
+        }</span>
+        <span class="cov0" title="0">state.Queues[name] = append(queue, value)</span>
+}
+
+func printQueue(state *AppState, name string) <span class="cov0" title="0">{
+        queue, exists := state.Queues[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("Queue %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Println("Расписание кино")
+        for _, v := range queue </span><span class="cov0" title="0">{
+                fmt.Println(v)
+        }</span>
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+//  STACK (S) 
+func createStack(state *AppState, name string) <span class="cov0" title="0">{
+        if state.Stacks == nil </span><span class="cov0" title="0">{
+                state.Stacks = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">state.Stacks[name] = []string{}</span>
+}
+
+func pushStack(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.Stacks == nil </span><span class="cov0" title="0">{
+                state.Stacks = make(map[string][]string)
+        }</span>
+        <span class="cov0" title="0">stack, exists := state.Stacks[name]
+        if !exists </span><span class="cov0" title="0">{
+                stack = []string{}
+        }</span>
+        <span class="cov0" title="0">state.Stacks[name] = append(stack, value)</span>
+}
+
+func printStack(state *AppState, name string) <span class="cov0" title="0">{
+        stack, exists := state.Stacks[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("Stack %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Println("Идеальный бургер")
+        for i := len(stack) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
+                fmt.Println(stack[i])
+        }</span>
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+// RB_TREE (T
+func createRBTree(state *AppState, name string) <span class="cov0" title="0">{
+        if state.Trees == nil </span><span class="cov0" title="0">{
+                state.Trees = make(map[string][]int)
+        }</span>
+        <span class="cov0" title="0">state.Trees[name] = []int{}</span>
+}
+
+func insertRBTree(state *AppState, name, value string) <span class="cov0" title="0">{
+        if state.Trees == nil </span><span class="cov0" title="0">{
+                state.Trees = make(map[string][]int)
+        }</span>
+        <span class="cov0" title="0">num, err := strconv.Atoi(value)
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("Invalid number: %s\n", value)
+                return
+        }</span>
+        <span class="cov0" title="0">tree, exists := state.Trees[name]
+        if !exists </span><span class="cov0" title="0">{
+                tree = []int{}
+        }</span>
+        // Проверяем дубликат
+        <span class="cov0" title="0">for _, v := range tree </span><span class="cov0" title="0">{
+                if v == num </span><span class="cov0" title="0">{
+                        return
+                }</span>
+        }
+        <span class="cov0" title="0">state.Trees[name] = append(tree, num)</span>
+}
+
+func printRBTree(state *AppState, name string) <span class="cov0" title="0">{
+        tree, exists := state.Trees[name]
+        if !exists </span><span class="cov0" title="0">{
+                fmt.Printf("RBTree %s not found\n", name)
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Printf("RBTree %s: ", name)
+        for i, v := range tree </span><span class="cov0" title="0">{
+                if i &gt; 0 </span><span class="cov0" title="0">{
+                        fmt.Print(", ")
+                }</span>
+                <span class="cov0" title="0">fmt.Print(v)</span>
+        }
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+func main() <span class="cov0" title="0">{
+        if len(os.Args) &lt; 3 </span><span class="cov0" title="0">{
+                fmt.Println("Usage: ./a.out --file &lt;filename&gt; --query \"COMMAND args\"")
+                os.Exit(1)
+        }</span>
+
+        <span class="cov0" title="0">filename := ""
+        query := ""
+
+        for i := 1; i &lt; len(os.Args); i++ </span><span class="cov0" title="0">{
+                if os.Args[i] == "--file" &amp;&amp; i+1 &lt; len(os.Args) </span><span class="cov0" title="0">{
+                        filename = os.Args[i+1]
+                        i++
+                }</span> else<span class="cov0" title="0"> if os.Args[i] == "--query" &amp;&amp; i+1 &lt; len(os.Args) </span><span class="cov0" title="0">{
+                        query = os.Args[i+1]
+                        i++
+                }</span>
+        }
+
+        <span class="cov0" title="0">if filename == "" || query == "" </span><span class="cov0" title="0">{
+                fmt.Println("Both --file and --query are required")
+                os.Exit(1)
+        }</span>
+
+        <span class="cov0" title="0">state, err := loadState(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("Error loading file: %v\n", err)
+                os.Exit(1)
+        }</span>
+
+        <span class="cov0" title="0">cmd := parseQuery(query)
+        if cmd == nil </span><span class="cov0" title="0">{
+                fmt.Println("Invalid query format")
+                os.Exit(1)
+        }</span>
+
+        <span class="cov0" title="0">switch cmd.Name </span>{
+        case "CREATE":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("CREATE requires type and name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">typ := strings.ToUpper(cmd.Args[0])
+                name := cmd.Args[1]
+
+                switch typ </span>{
+                case "ARRAY":<span class="cov0" title="0">
+                        createArray(state, name, 0) // по умолчанию размер 0
+                        fmt.Printf("Created array %s\n", name)</span>
+                case "SET":<span class="cov0" title="0">
+                        createSet(state, name)
+                        fmt.Printf("Created set %s\n", name)</span>
+                case "DOUBLELIST":<span class="cov0" title="0">
+                        createDoubleList(state, name)
+                        fmt.Printf("Created doublelist %s\n", name)</span>
+                case "FORWARDLIST":<span class="cov0" title="0">
+                        createForwardList(state, name)
+                        fmt.Printf("Created forwardlist %s\n", name)</span>
+                case "OPENSET":<span class="cov0" title="0">
+                        createOpenSet(state, name)
+                        fmt.Printf("Created open set %s\n", name)</span>
+                case "QUEUE":<span class="cov0" title="0">
+                        createQueue(state, name)
+                        fmt.Printf("Created queue %s\n", name)</span>
+                case "STACK":<span class="cov0" title="0">
+                        createStack(state, name)
+                        fmt.Printf("Created stack %s\n", name)</span>
+                case "RB_TREE", "RBTREE":<span class="cov0" title="0">
+                        createRBTree(state, name)
+                        fmt.Printf("Created RBTree %s\n", name)</span>
+                default:<span class="cov0" title="0">
+                        fmt.Printf("Unknown type: %s\n", typ)
+                        os.Exit(1)</span>
+                }
+
+        //  M (ARRAY) 
+        case "MPUSH", "MADD":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("MPUSH/MADD requires array name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                err := addToArray(state, name, value)
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Printf("Error: %v\n", err)
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">fmt.Printf("Added %s to array %s\n", value, name)</span>
+
+        case "MGET":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("MGET requires array name and index")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                index, err := strconv.Atoi(cmd.Args[1])
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Println("Invalid index")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">val, err := getFromArray(state, name, index)
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Printf("Error: %v\n", err)
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">fmt.Printf("Value at index %d: %v\n", index, val)</span>
+
+        case "MPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("MPRINT requires array name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printArray(state, name)</span>
+
+        // C (SET)
+        case "CPUT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("CPUT requires set name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                putToSet(state, name, value)
+                fmt.Printf("Added %s to set %s\n", value, name)</span>
+
+        case "CPrint":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("CPrint requires set name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printSet(state, name)</span>
+
+        //  D (DOUBLELIST)
+        case "DADDBEGIN":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("DADDBEGIN requires doublelist name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                addBeginDoubleList(state, name, value)
+                fmt.Printf("Added %s to beginning of doublelist %s\n", value, name)</span>
+
+        case "DADDEND":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("DADDEND requires doublelist name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                addEndDoubleList(state, name, value)
+                fmt.Printf("Added %s to end of doublelist %s\n", value, name)</span>
+
+        case "DPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("DPRINT requires doublelist name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printDoubleList(state, name)</span>
+
+        // F (FORWARDLIST)
+        case "FADDBEGIN":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("FADDBEGIN requires forwardlist name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                addBeginForwardList(state, name, value)
+                fmt.Printf("Added %s to beginning of forwardlist %s\n", value, name)</span>
+
+        case "FADDEND":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("FADDEND requires forwardlist name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                addEndForwardList(state, name, value)
+                fmt.Printf("Added %s to end of forwardlist %s\n", value, name)</span>
+
+        case "FPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("FPRINT requires forwardlist name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printForwardList(state, name)</span>
+
+        // O (OPENSET) 
+        case "OPUT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("OPUT requires open set name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                putToOpenSet(state, name, value)
+                fmt.Printf("Added %s to open set %s\n", value, name)</span>
+
+        case "OPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("OPRINT requires open set name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printOpenSet(state, name)</span>
+
+        // Q (QUEUE) 
+        case "QPUSH":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("QPUSH requires queue name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                pushQueue(state, name, value)
+                fmt.Printf("Pushed %s to queue %s\n", value, name)</span>
+
+        case "QPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("QPRINT requires queue name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printQueue(state, name)</span>
+
+        // S (STACK) 
+        case "SPUSH":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("SPUSH requires stack name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                pushStack(state, name, value)
+                fmt.Printf("Pushed %s to stack %s\n", value, name)</span>
+
+        case "SPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("SPRINT requires stack name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printStack(state, name)</span>
+
+        // T (RB_TREE) 
+        case "TINSERT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 2 </span><span class="cov0" title="0">{
+                        fmt.Println("TINSERT requires tree name and value")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                value := cmd.Args[1]
+                insertRBTree(state, name, value)
+                fmt.Printf("Inserted %s into RBTree %s\n", value, name)</span>
+
+        case "TPRINT":<span class="cov0" title="0">
+                if len(cmd.Args) &lt; 1 </span><span class="cov0" title="0">{
+                        fmt.Println("TPRINT requires tree name")
+                        os.Exit(1)
+                }</span>
+                <span class="cov0" title="0">name := cmd.Args[0]
+                printRBTree(state, name)</span>
+
+        default:<span class="cov0" title="0">
+                fmt.Printf("Unknown command: %s\n", cmd.Name)
+                os.Exit(1)</span>
+        }
+
+        <span class="cov0" title="0">if err := saveState(filename, state); err != nil </span><span class="cov0" title="0">{
+                fmt.Printf("Error saving state: %v\n", err)
+                os.Exit(1)
+        }</span>
+}</pre>
+		
+		<pre class="file" id="file1" style="display: none">package structures
+
+import (
+        "errors"
+        "fmt"
+)
+
+type Array struct {
+        head []interface{}
+        len  int
+}
+
+func NewArray(size int) *Array <span class="cov8" title="1">{
+        if size &gt; 0 </span><span class="cov8" title="1">{
+                return &amp;Array{
+                        head: make([]interface{}, size),
+                        len:  size,
+                }
+        }</span>
+        <span class="cov8" title="1">return &amp;Array{
+                head: nil,
+                len:  0,
+        }</span>
+}
+
+func NewArrayFromJSON(name string, input map[string]interface{}) *Array <span class="cov8" title="1">{
+    if arrays, ok := input["arrays"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+        if arrData, ok := arrays[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+            var length int
+            switch v := arrData["length"].(type) </span>{
+            case float64:<span class="cov8" title="1">
+                length = int(v)</span>
+            case int:<span class="cov8" title="1">
+                length = v</span>
+            case int64:<span class="cov0" title="0">
+                length = int(v)</span>
+            default:<span class="cov0" title="0">
+                length = 0</span>
+            }
+            
+            <span class="cov8" title="1">if length &gt; 0 </span><span class="cov8" title="1">{
+                head := make([]interface{}, length)
+                
+                if elements, ok := arrData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                    for i, entry := range elements </span><span class="cov8" title="1">{
+                        if i &lt; length </span><span class="cov8" title="1">{
+                            head[i] = entry
+                        }</span>
+                    }
+                }
+                
+                <span class="cov8" title="1">return &amp;Array{
+                    head: head,
+                    len:  length,
+                }</span>
+            }
+        }
+    }
+    
+    <span class="cov8" title="1">return &amp;Array{
+        head: nil,
+        len:  0,
+    }</span>
+}
+
+func (a *Array) GetLength() int <span class="cov8" title="1">{
+        return a.len
+}</span>
+
+func (a *Array) IsHeadNull() bool <span class="cov8" title="1">{
+        return a.head == nil
+}</span>
+
+func (a *Array) AddToEnd(element interface{}) <span class="cov8" title="1">{
+        newNode := make([]interface{}, a.len+1)
+        
+        for i := 0; i &lt; a.len; i++ </span><span class="cov8" title="1">{
+                newNode[i] = a.head[i]
+        }</span>
+        
+        <span class="cov8" title="1">newNode[a.len] = element
+        
+        a.head = newNode
+        a.len++</span>
+}
+
+func (a *Array) GetIndex(index int) (interface{}, error) <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.len </span><span class="cov8" title="1">{
+                return nil, errors.New("invalid index")
+        }</span>
+        <span class="cov8" title="1">return a.head[index], nil</span>
+}
+
+func (a *Array) ReplaceIndex(element interface{}, index int) error <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.len </span><span class="cov8" title="1">{
+                return errors.New("invalid index")
+        }</span>
+        <span class="cov8" title="1">a.head[index] = element
+        return nil</span>
+}
+
+func (a *Array) AddIndex(element interface{}, index int) error <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt; a.len </span><span class="cov8" title="1">{
+                return errors.New("invalid index")
+        }</span>
+        
+        <span class="cov8" title="1">newArray := make([]interface{}, a.len+1)
+        
+        i := 0
+        for ; i &lt; index; i++ </span><span class="cov8" title="1">{
+                newArray[i] = a.head[i]
+        }</span>
+        
+        <span class="cov8" title="1">newArray[index] = element
+        
+        for ; i &lt; a.len; i++ </span><span class="cov8" title="1">{
+                newArray[i+1] = a.head[i]
+        }</span>
+        
+        <span class="cov8" title="1">a.head = newArray
+        a.len++
+        
+        return nil</span>
+}
+
+func (a *Array) DeleteIndex(index int) error <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.len </span><span class="cov8" title="1">{
+                return errors.New("invalid index")
+        }</span>
+        <span class="cov8" title="1">if a.len == 0 </span><span class="cov0" title="0">{
+                return errors.New("cannot delete from empty array")
+        }</span>
+        
+        <span class="cov8" title="1">if a.len == 1 </span><span class="cov8" title="1">{
+                a.head = nil
+                a.len = 0
+                return nil
+        }</span>
+        
+        <span class="cov8" title="1">newArray := make([]interface{}, a.len-1)
+        
+        for i := 0; i &lt; index; i++ </span><span class="cov8" title="1">{
+                newArray[i] = a.head[i]
+        }</span>
+        
+        <span class="cov8" title="1">for i := index; i &lt; a.len-1; i++ </span><span class="cov8" title="1">{
+                newArray[i] = a.head[i+1]
+        }</span>
+        
+        <span class="cov8" title="1">a.head = newArray
+        a.len--
+        
+        return nil</span>
+}
+
+func (a *Array) Print() <span class="cov8" title="1">{
+        if a.len == 0 </span><span class="cov8" title="1">{
+                fmt.Println("Array is empty")
+                return
+        }</span>
+        
+        <span class="cov8" title="1">for i := 0; i &lt; a.len; i++ </span><span class="cov8" title="1">{
+                fmt.Printf("%d) %v\n", i+1, a.head[i])
+        }</span>
+        <span class="cov8" title="1">fmt.Println()</span>
+}
+
+func (a *Array) ArrayToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+        if output["arrays"] == nil </span><span class="cov8" title="1">{
+                output["arrays"] = make(map[string]interface{})
+        }</span>
+        
+        <span class="cov8" title="1">arrays := output["arrays"].(map[string]interface{})
+        arrData := make(map[string]interface{})
+        
+        arrData["length"] = a.len
+        elements := make([]interface{}, 0)
+        
+        for i := 0; i &lt; a.len; i++ </span><span class="cov8" title="1">{
+                elements = append(elements, a.head[i])
+        }</span>
+        
+        <span class="cov8" title="1">arrData["elements"] = elements
+        arrays[name] = arrData</span>
+}
+
+func (a *Array) SerializeArray() []byte <span class="cov8" title="1">{
+        if a.head == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        
+        <span class="cov8" title="1">totalSize := 8 
+        
+        for i := 0; i &lt; a.len; i++ </span><span class="cov8" title="1">{
+                str, ok := a.head[i].(string)
+                if ok </span><span class="cov8" title="1">{
+                        totalSize += 8
+                        totalSize += len(str)
+                }</span> else<span class="cov0" title="0"> {
+                        str = fmt.Sprintf("%v", a.head[i])
+                        totalSize += 8 
+                        totalSize += len(str)
+                }</span>
+        }
+        
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+        
+        arrayLen := int64(a.len)
+        for i := 0; i &lt; 8; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(arrayLen &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 8
+        
+        for i := 0; i &lt; a.len; i++ </span><span class="cov8" title="1">{
+                var str string
+                if s, ok := a.head[i].(string); ok </span><span class="cov8" title="1">{
+                        str = s
+                }</span> else<span class="cov0" title="0"> {
+                        str = fmt.Sprintf("%v", a.head[i])
+                }</span>
+                
+                <span class="cov8" title="1">strLen := int64(len(str))
+                for j := 0; j &lt; 8; j++ </span><span class="cov8" title="1">{
+                        buffer[ptr+j] = byte(strLen &gt;&gt; (j * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 8
+                
+                copy(buffer[ptr:], str)
+                ptr += len(str)</span>
+        }
+        
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (a *Array) DeserializeArray(data []byte) <span class="cov8" title="1">{
+        if a.head != nil </span><span class="cov0" title="0">{
+                a.head = nil
+                a.len = 0
+        }</span>
+        
+        <span class="cov8" title="1">if len(data) == 0 </span><span class="cov8" title="1">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+        
+        if ptr+8 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">arrayLen := int64(0)
+        for i := 0; i &lt; 8; i++ </span><span class="cov8" title="1">{
+                arrayLen |= int64(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 8
+        
+        if arrayLen == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">head := make([]interface{}, arrayLen)
+        
+        for i := int64(0); i &lt; arrayLen; i++ </span><span class="cov8" title="1">{
+                if ptr+8 &gt; end </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                
+                <span class="cov8" title="1">strLen := int64(0)
+                for j := 0; j &lt; 8; j++ </span><span class="cov8" title="1">{
+                        strLen |= int64(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 8
+                
+                if ptr+int(strLen) &gt; end </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                
+                <span class="cov8" title="1">str := string(data[ptr : ptr+int(strLen)])
+                head[i] = str
+                ptr += int(strLen)</span>
+        }
+        
+        <span class="cov8" title="1">a.head = head
+        a.len = int(arrayLen)</span>
+}</pre>
+		
+		<pre class="file" id="file2" style="display: none">package structures
+
+import (
+        "fmt"
+        "hash/fnv"
+        "math"
+)
+
+type SlotState int
+
+const (
+        EMPTY SlotState = iota
+        OCCUPIED
+        DELETED
+)
+
+type Set struct {
+        Buckets *Array
+        Size    int
+        Count   int
+}
+
+func NewSet(sz int) *Set <span class="cov8" title="1">{
+    if sz &lt;= 0 </span><span class="cov8" title="1">{
+        sz = 10 
+    }</span>
+    
+    <span class="cov8" title="1">buckets := NewArray(sz)
+    for i := 0; i &lt; sz; i++ </span><span class="cov8" title="1">{
+        buckets.ReplaceIndex(NewForwardList(), i)
+    }</span>
+    
+    <span class="cov8" title="1">return &amp;Set{
+        Buckets: buckets,
+        Size:    sz,
+        Count:   0,
+    }</span>
+}
+
+func NewSetFromJSON(name string, input map[string]interface{}) *Set <span class="cov8" title="1">{
+        s := &amp;Set{
+                Buckets: NewArray(10),
+                Size:    10,
+                Count:   0,
+        }
+
+        if sets, ok := input["sets"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                if setData, ok := sets[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                        if elements, ok := setData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                                for _, element := range elements </span><span class="cov0" title="0">{
+                                        if str, ok := element.(string); ok </span><span class="cov0" title="0">{
+                                                s.Put(str)
+                                        }</span>
+                                }
+                        }
+                }
+        }
+
+        <span class="cov8" title="1">return s</span>
+}
+
+func (s *Set) Contains(key string) bool <span class="cov8" title="1">{
+        idx := s.hash(key)
+        bucket, err := s.Buckets.GetIndex(idx)
+        if err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+        if !ok </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">return forwardList.SearchNode(key)</span>
+}
+
+func (s *Set) Put(key string) <span class="cov8" title="1">{
+        if s.Contains(key) </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">if s.Count+1 &gt; s.Size </span><span class="cov0" title="0">{
+                newSize := int(math.Max(2, float64(s.Size*2)))
+                s.Resize(newSize)
+        }</span>
+
+        <span class="cov8" title="1">idx := s.hash(key)
+        bucket, err := s.Buckets.GetIndex(idx)
+        if err != nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+        if !ok </span><span class="cov0" title="0">{
+                return
+        }</span>
+        
+        <span class="cov8" title="1">forwardList.AddToEnd(key)
+        s.Count++
+
+        if s.Count &gt;= s.Size </span><span class="cov8" title="1">{
+                newSize := int(math.Max(2, float64(s.Size*2)))
+                s.Resize(newSize)
+        }</span>
+}
+
+func (s *Set) Del(key string) bool <span class="cov8" title="1">{
+        if !s.Contains(key) </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">idx := s.hash(key)
+        bucket, err := s.Buckets.GetIndex(idx)
+        if err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+        if !ok </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        
+        <span class="cov8" title="1">forwardList.DeleteNode(key)
+        s.Count--
+        return true</span>
+}
+
+func (s *Set) Resize(newSize int) <span class="cov8" title="1">{
+        old := s.Buckets
+        oldSize := s.Size
+        s.Buckets = NewArray(newSize)
+        s.Size = newSize
+        s.Count = 0
+
+        for i := 0; i &lt; newSize; i++ </span><span class="cov8" title="1">{
+                s.Buckets.ReplaceIndex(NewForwardList(), i)
+        }</span>
+
+        <span class="cov8" title="1">for i := 0; i &lt; oldSize; i++ </span><span class="cov8" title="1">{
+                bucket, err := old.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                
+                <span class="cov8" title="1">data := forwardList.SerializeForwardList()
+                if len(data) &gt; 0 </span><span class="cov8" title="1">{
+                        tmp := NewForwardList()
+                        tmp.DeserializeForwardList(data)
+                        
+                        current := tmp.head
+                        for current != nil </span><span class="cov8" title="1">{
+                                if current.person != "" </span><span class="cov8" title="1">{
+                                        s.Put(current.person)
+                                }</span>
+                                <span class="cov8" title="1">current = current.next</span>
+                        }
+                }
+        }
+}
+
+func (s *Set) Print() <span class="cov8" title="1">{
+        for i := 0; i &lt; s.Size; i++ </span><span class="cov8" title="1">{
+                bucket, err := s.Buckets.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">fmt.Printf("[%d]: ", i)
+                forwardList.Print()</span>
+        }
+        <span class="cov8" title="1">fmt.Printf("Total elements: %d\n", s.Count)</span>
+}
+
+func (s *Set) hash(key string) int <span class="cov8" title="1">{
+    if s.Size &lt;= 0 </span><span class="cov0" title="0">{
+        return 0
+    }</span>
+    <span class="cov8" title="1">h := fnv.New32a()
+    h.Write([]byte(key))
+    hashValue := int(h.Sum32())
+    result := hashValue % s.Size
+    if result &lt; 0 </span><span class="cov0" title="0">{
+        result = (result + s.Size) % s.Size
+    }</span>
+    <span class="cov8" title="1">return result</span>
+}
+
+func (s *Set) SerializeSet() []byte <span class="cov8" title="1">{
+        if s.Count == 0 </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">var items []string
+
+        for i := 0; i &lt; s.Size; i++ </span><span class="cov8" title="1">{
+                bucket, err := s.Buckets.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">data := forwardList.SerializeForwardList()
+                if len(data) == 0 </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">ptr := 0
+                end := len(data)
+
+                if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">n := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        n |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                for j := 0; j &lt; n; j++ </span><span class="cov8" title="1">{
+                        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                                break</span>
+                        }
+
+                        <span class="cov8" title="1">sl := 0
+                        for k := 0; k &lt; 4; k++ </span><span class="cov8" title="1">{
+                                sl |= int(data[ptr+k]) &lt;&lt; (k * 8)
+                        }</span>
+                        <span class="cov8" title="1">ptr += 4
+
+                        if ptr+sl &gt; end </span><span class="cov0" title="0">{
+                                break</span>
+                        }
+
+                        <span class="cov8" title="1">str := string(data[ptr : ptr+sl])
+                        items = append(items, str)
+                        ptr += sl</span>
+                }
+        }
+
+        <span class="cov8" title="1">if len(items) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">totalSize := 4 
+        for _, item := range items </span><span class="cov8" title="1">{
+                totalSize += 4
+                totalSize += len(item)
+        }</span>
+
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+
+        cnt := len(items)
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(cnt &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        for _, item := range items </span><span class="cov8" title="1">{
+                sl := len(item)
+                for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                        buffer[ptr+i] = byte(sl &gt;&gt; (i * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                copy(buffer[ptr:], item)
+                ptr += sl</span>
+        }
+
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (s *Set) DeserializeSet(data []byte) <span class="cov8" title="1">{
+        if s.Buckets != nil </span><span class="cov8" title="1">{
+                s.Buckets = nil
+        }</span>
+        <span class="cov8" title="1">s.Count = 0
+        s.Size = 0
+
+        if len(data) == 0 </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+
+        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">cnt := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                cnt |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        if cnt &lt;= 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">newSize := int(math.Max(1, float64(cnt)))
+        s.Buckets = NewArray(newSize)
+        s.Size = newSize
+        s.Count = 0
+
+        for i := 0; i &lt; newSize; i++ </span><span class="cov8" title="1">{
+                s.Buckets.ReplaceIndex(NewForwardList(), i)
+        }</span>
+
+        <span class="cov8" title="1">for i := 0; i &lt; cnt; i++ </span><span class="cov8" title="1">{
+                sl := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        sl |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                val := string(data[ptr : ptr+sl])
+                ptr += sl
+                s.Put(val)</span>
+        }
+}
+
+func (s *Set) SetToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+    if output["sets"] == nil </span><span class="cov8" title="1">{
+        output["sets"] = make(map[string]interface{})
+    }</span>
+
+    <span class="cov8" title="1">sets := output["sets"].(map[string]interface{})
+    setData := make(map[string]interface{})
+    setData["elements"] = make([]interface{}, 0)
+
+    for i := 0; i &lt; s.Size; i++ </span><span class="cov8" title="1">{
+        bucket, err := s.Buckets.GetIndex(i)
+        if err != nil </span><span class="cov0" title="0">{
+            continue</span>
+        }
+        
+        <span class="cov8" title="1">forwardList, ok := bucket.(*ForwardList)
+        if !ok </span><span class="cov0" title="0">{
+            continue</span>
+        }
+
+        <span class="cov8" title="1">elements := forwardList.GetAllElements()
+        for _, element := range elements </span><span class="cov8" title="1">{
+            exists := false
+            for _, existing := range setData["elements"].([]interface{}) </span><span class="cov8" title="1">{
+                if existing == element </span><span class="cov0" title="0">{
+                    exists = true
+                    break</span>
+                }
+            }
+            <span class="cov8" title="1">if !exists </span><span class="cov8" title="1">{
+                setData["elements"] = append(setData["elements"].([]interface{}), element)
+            }</span>
+        }
+    }
+
+    <span class="cov8" title="1">sets[name] = setData</span>
+}</pre>
+		
+		<pre class="file" id="file3" style="display: none">package structures
+
+import (
+        "errors"
+        "fmt"
+)
+
+type DNode struct {
+        Street string
+        Prev   *DNode
+        Next   *DNode
+}
+
+type DoubleList struct {
+        Head *DNode
+        Tail *DNode
+}
+
+func NewDoubleList() *DoubleList <span class="cov8" title="1">{
+        return &amp;DoubleList{
+                Head: nil,
+                Tail: nil,
+        }
+}</span>
+
+func NewDoubleListFromJSON(name string, input map[string]interface{}) *DoubleList <span class="cov8" title="1">{
+        dl := &amp;DoubleList{
+                Head: nil,
+                Tail: nil,
+        }
+
+        if doublelists, ok := input["doublelists"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                if listData, ok := doublelists[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                        if elements, ok := listData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                                for _, element := range elements </span><span class="cov8" title="1">{
+                                        if str, ok := element.(string); ok </span><span class="cov8" title="1">{
+                                                if dl.Head == nil </span><span class="cov8" title="1">{
+                                                        dl.CreateDL(str)
+                                                }</span> else<span class="cov8" title="1"> {
+                                                        dl.AddEnd(str)
+                                                }</span>
+                                        }
+                                }
+                        }
+                }
+        }
+
+        <span class="cov8" title="1">return dl</span>
+}
+
+func (dl *DoubleList) CreateDL(keyBegin string) <span class="cov8" title="1">{
+        newNode := &amp;DNode{
+                Street: keyBegin,
+                Prev:   nil,
+                Next:   nil,
+        }
+        dl.Head = newNode
+        dl.Tail = newNode
+}</span>
+
+func (dl *DoubleList) AddBegin(key string) <span class="cov8" title="1">{
+        newNode := &amp;DNode{
+                Street: key,
+                Prev:   nil,
+                Next:   dl.Head,
+        }
+
+        if dl.Head != nil </span><span class="cov8" title="1">{
+                dl.Head.Prev = newNode
+        }</span>
+        <span class="cov8" title="1">dl.Head = newNode
+
+        if dl.Tail == nil </span><span class="cov0" title="0">{
+                dl.Tail = newNode
+        }</span>
+}
+
+func (dl *DoubleList) AddEnd(key string) <span class="cov8" title="1">{
+        newNode := &amp;DNode{
+                Street: key,
+                Prev:   dl.Tail,
+                Next:   nil,
+        }
+
+        if dl.Tail != nil </span><span class="cov8" title="1">{
+                dl.Tail.Next = newNode
+        }</span>
+        <span class="cov8" title="1">dl.Tail = newNode
+
+        if dl.Head == nil </span><span class="cov0" title="0">{
+                dl.Head = newNode
+        }</span>
+}
+
+func (dl *DoubleList) Print() <span class="cov8" title="1">{
+        fmt.Println("Streets list:")
+        current := dl.Head
+        for current != nil </span><span class="cov0" title="0">{
+                fmt.Print(current.Street, " ")
+                current = current.Next
+        }</span>
+        <span class="cov8" title="1">fmt.Println()
+        fmt.Println()</span>
+}
+
+func (dl *DoubleList) GetHead() (string, error) <span class="cov8" title="1">{
+        if dl.Head == nil </span><span class="cov8" title="1">{
+                return "", errors.New("list is empty")
+        }</span>
+        <span class="cov8" title="1">return dl.Head.Street, nil</span>
+}
+
+func (dl *DoubleList) GetTail() (string, error) <span class="cov8" title="1">{
+        if dl.Tail == nil </span><span class="cov8" title="1">{
+                return "", errors.New("list is empty")
+        }</span>
+        <span class="cov8" title="1">return dl.Tail.Street, nil</span>
+}
+
+func (dl *DoubleList) GetLength() int <span class="cov8" title="1">{
+        count := 0
+        current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                count++
+                current = current.Next
+        }</span>
+        <span class="cov8" title="1">return count</span>
+}
+
+func (dl *DoubleList) SearchNode(name string) bool <span class="cov8" title="1">{
+        current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.Street == name </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+                <span class="cov8" title="1">current = current.Next</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func (dl *DoubleList) DeleteHead() <span class="cov8" title="1">{
+        if dl.Head == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">dl.Head = dl.Head.Next
+
+        if dl.Head != nil </span><span class="cov8" title="1">{
+                dl.Head.Prev = nil
+        }</span> else<span class="cov0" title="0"> {
+                dl.Tail = nil
+        }</span>
+}
+
+func (dl *DoubleList) DeleteTail() <span class="cov8" title="1">{
+        if dl.Tail == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">dl.Tail = dl.Tail.Prev
+
+        if dl.Tail != nil </span><span class="cov8" title="1">{
+                dl.Tail.Next = nil
+        }</span> else<span class="cov0" title="0"> {
+                dl.Head = nil
+        }</span>
+}
+
+func (dl *DoubleList) DeleteNode(name string) <span class="cov8" title="1">{
+        if dl.Head == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">if dl.Head.Street == name </span><span class="cov0" title="0">{
+                dl.DeleteHead()
+                return
+        }</span>
+
+        <span class="cov8" title="1">if dl.Tail.Street == name </span><span class="cov0" title="0">{
+                dl.DeleteTail()
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := dl.Head.Next
+        for current != nil &amp;&amp; current != dl.Tail </span><span class="cov8" title="1">{
+                if current.Street == name </span><span class="cov8" title="1">{
+                        current.Prev.Next = current.Next
+                        if current.Next != nil </span><span class="cov8" title="1">{
+                                current.Next.Prev = current.Prev
+                        }</span>
+                        <span class="cov8" title="1">current = nil
+                        return</span>
+                }
+                <span class="cov0" title="0">current = current.Next</span>
+        }
+}
+
+func (dl *DoubleList) Delete() <span class="cov8" title="1">{
+        current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                Next := current.Next
+                current = nil 
+                current = Next
+        }</span>
+        <span class="cov8" title="1">dl.Head = nil
+        dl.Tail = nil</span>
+}
+
+func (dl *DoubleList) AddAfter(targetValue, newValue string) <span class="cov8" title="1">{
+        if dl.Head == nil </span><span class="cov0" title="0">{
+                fmt.Println("Error: list is empty, cannot add after element")
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.Street == targetValue </span><span class="cov8" title="1">{
+                        newNode := &amp;DNode{
+                                Street: newValue,
+                                Prev:   current,
+                                Next:   current.Next,
+                        }
+
+                        if current.Next != nil </span><span class="cov8" title="1">{
+                                current.Next.Prev = newNode
+                        }</span> else<span class="cov0" title="0"> {
+                                dl.Tail = newNode
+                        }</span>
+
+                        <span class="cov8" title="1">current.Next = newNode
+                        return</span>
+                }
+                <span class="cov8" title="1">current = current.Next</span>
+        }
+
+        <span class="cov8" title="1">fmt.Printf("Error: element '%s' not found in list\n", targetValue)</span>
+}
+
+func (dl *DoubleList) AddBefore(targetValue, newValue string) <span class="cov8" title="1">{
+        if dl.Head == nil </span><span class="cov8" title="1">{
+                fmt.Println("Error: list is empty, cannot add before element")
+                return
+        }</span>
+
+        <span class="cov8" title="1">if dl.Head.Street == targetValue </span><span class="cov8" title="1">{
+                dl.AddBegin(newValue)
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.Street == targetValue </span><span class="cov8" title="1">{
+                        newNode := &amp;DNode{
+                                Street: newValue,
+                                Prev:   current.Prev,
+                                Next:   current,
+                        }
+
+                        current.Prev.Next = newNode
+                        current.Prev = newNode
+                        return
+                }</span>
+                <span class="cov8" title="1">current = current.Next</span>
+        }
+
+        <span class="cov8" title="1">fmt.Printf("Error: element '%s' not found in list\n", targetValue)</span>
+}
+
+func (dl *DoubleList) SerializeDoubleList() []byte <span class="cov8" title="1">{
+        if dl.Head == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">totalSize := 4 
+        current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                totalSize += 4 
+                totalSize += len(current.Street)
+                current = current.Next
+        }</span>
+
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+
+        length := dl.GetLength()
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(length &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        current = dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                strLen := len(current.Street)
+                for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                        buffer[ptr+i] = byte(strLen &gt;&gt; (i * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                copy(buffer[ptr:], current.Street)
+                ptr += strLen
+
+                current = current.Next</span>
+        }
+
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (dl *DoubleList) DeserializeDoubleList(data []byte) <span class="cov8" title="1">{
+        dl.Delete()
+
+        if len(data) == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+
+        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">length := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                length |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+                if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">strLen := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        strLen |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                if ptr+strLen &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">val := string(data[ptr : ptr+strLen])
+                ptr += strLen
+
+                if i == 0 </span><span class="cov8" title="1">{
+                        dl.CreateDL(val)
+                }</span> else<span class="cov8" title="1"> {
+                        dl.AddEnd(val)
+                }</span>
+        }
+}
+
+func (dl *DoubleList) DoubleListToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+        if output["doublelists"] == nil </span><span class="cov8" title="1">{
+                output["doublelists"] = make(map[string]interface{})
+        }</span>
+
+        <span class="cov8" title="1">doublelists := output["doublelists"].(map[string]interface{})
+        listData := make(map[string]interface{})
+        listData["elements"] = make([]interface{}, 0)
+
+        current := dl.Head
+        for current != nil </span><span class="cov8" title="1">{
+                listData["elements"] = append(listData["elements"].([]interface{}), current.Street)
+                current = current.Next
+        }</span>
+
+        <span class="cov8" title="1">doublelists[name] = listData</span>
+}</pre>
+		
+		<pre class="file" id="file4" style="display: none">package structures
+
+import (
+        "errors"
+        "fmt"
+)
+
+type Node struct {
+        person string
+        next   *Node
+}
+
+type ForwardList struct {
+        head *Node
+}
+
+func NewForwardList() *ForwardList <span class="cov8" title="1">{
+        return &amp;ForwardList{
+                head: nil,
+        }
+}</span>
+
+func (fl *ForwardList) GetAllElements() []string <span class="cov8" title="1">{
+    var elements []string
+    current := fl.head
+    for current != nil </span><span class="cov8" title="1">{
+        elements = append(elements, current.person)
+        current = current.next
+    }</span>
+    <span class="cov8" title="1">return elements</span>
+}
+
+func NewForwardListFromJSON(name string, input map[string]interface{}) *ForwardList <span class="cov8" title="1">{
+        fl := &amp;ForwardList{
+                head: nil,
+        }
+
+        if forwardlists, ok := input["forwardlists"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                if listData, ok := forwardlists[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                        if elements, ok := listData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                                first := true
+                                for _, element := range elements </span><span class="cov8" title="1">{
+                                        if str, ok := element.(string); ok </span><span class="cov8" title="1">{
+                                                if first </span><span class="cov8" title="1">{
+                                                        fl.CreateFL(str)
+                                                        first = false
+                                                }</span> else<span class="cov8" title="1"> {
+                                                        fl.AddEnd(str)
+                                                }</span>
+                                        }
+                                }
+                        }
+                }
+        }
+
+        <span class="cov8" title="1">return fl</span>
+}
+
+func (fl *ForwardList) CreateFL(keyBegin string) <span class="cov8" title="1">{
+        fl.head = &amp;Node{
+                person: keyBegin,
+                next:   nil,
+        }
+}</span>
+
+func (fl *ForwardList) AddBegin(key string) <span class="cov8" title="1">{
+        newNode := &amp;Node{
+                person: key,
+                next:   fl.head,
+        }
+        fl.head = newNode
+}</span>
+
+func (fl *ForwardList) AddEnd(key string) <span class="cov8" title="1">{
+        newNode := &amp;Node{
+                person: key,
+                next:   nil,
+        }
+
+        if fl.head == nil </span><span class="cov0" title="0">{
+                fl.head = newNode
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current.next != nil </span><span class="cov8" title="1">{
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">current.next = newNode</span>
+}
+
+func (fl *ForwardList) Print() <span class="cov8" title="1">{
+        fmt.Println("Happy friend")
+        current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                fmt.Print(current.person, " ")
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">fmt.Println()
+        fmt.Println()</span>
+}
+
+func (fl *ForwardList) GetHead() (string, error) <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov8" title="1">{
+                return "", errors.New("list is empty")
+        }</span>
+        <span class="cov8" title="1">return fl.head.person, nil</span>
+}
+
+func (fl *ForwardList) GetTail() (string, error) <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov8" title="1">{
+                return "", errors.New("list is empty")
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current.next != nil </span><span class="cov8" title="1">{
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">return current.person, nil</span>
+}
+
+func (fl *ForwardList) GetLength() int <span class="cov8" title="1">{
+        count := 0
+        current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                count++
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">return count</span>
+}
+
+func (fl *ForwardList) SearchNode(name string) bool <span class="cov8" title="1">{
+        current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.person == name </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func (fl *ForwardList) DeleteHead() <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">newHead := fl.head.next
+        fl.head = newHead</span>
+}
+
+func (fl *ForwardList) DeleteTail() <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">if fl.head.next == nil </span><span class="cov8" title="1">{
+                fl.head = nil
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current.next.next != nil </span><span class="cov8" title="1">{
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">current.next = nil</span>
+}
+
+func (fl *ForwardList) DeleteNode(name string) <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">if fl.head.person == name </span><span class="cov8" title="1">{
+                fl.DeleteHead()
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current.next != nil &amp;&amp; current.next.person != name </span><span class="cov0" title="0">{
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">if current.next != nil &amp;&amp; current.next.person == name </span><span class="cov8" title="1">{
+                nodeToDelete := current.next
+                current.next = nodeToDelete.next
+                nodeToDelete = nil 
+        }</span>
+}
+
+func (fl *ForwardList) Delete() <span class="cov8" title="1">{
+        current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                next := current.next
+                current = nil 
+                current = next
+        }</span>
+        <span class="cov8" title="1">fl.head = nil</span>
+}
+
+func (fl *ForwardList) AddToEnd(value string) <span class="cov8" title="1">{
+        newNode := &amp;Node{
+                person: value,
+                next:   nil,
+        }
+
+        if fl.head == nil </span><span class="cov8" title="1">{
+                fl.head = newNode
+        }</span> else<span class="cov8" title="1"> {
+                current := fl.head
+                for current.next != nil </span><span class="cov0" title="0">{
+                        current = current.next
+                }</span>
+                <span class="cov8" title="1">current.next = newNode</span>
+        }
+}
+
+func (fl *ForwardList) DeleteFront() <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov8" title="1">{
+                fmt.Println("Error: list is empty")
+                return
+        }</span>
+        <span class="cov8" title="1">fl.head = fl.head.next</span>
+}
+
+func (fl *ForwardList) DeleteEnd() <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov8" title="1">{
+                fmt.Println("Error: list is empty")
+                return
+        }</span>
+
+        <span class="cov8" title="1">if fl.head.next == nil </span><span class="cov8" title="1">{
+                fl.head = nil
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current.next.next != nil </span><span class="cov8" title="1">{
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">current.next = nil</span>
+}
+
+func (fl *ForwardList) AddAfter(targetValue, newValue string) <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov0" title="0">{
+                fmt.Println("Error: list is empty, cannot add after element")
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                if current.person == targetValue </span><span class="cov8" title="1">{
+                        newNode := &amp;Node{
+                                person: newValue,
+                                next:   current.next,
+                        }
+                        current.next = newNode
+                        return
+                }</span>
+                <span class="cov8" title="1">current = current.next</span>
+        }
+
+        <span class="cov8" title="1">fmt.Printf("Error: element '%s' not found in list\n", targetValue)</span>
+}
+
+func (fl *ForwardList) AddBefore(targetValue, newValue string) <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov0" title="0">{
+                fmt.Println("Error: list is empty, cannot add before element")
+                return
+        }</span>
+
+        <span class="cov8" title="1">if fl.head.person == targetValue </span><span class="cov8" title="1">{
+                newNode := &amp;Node{
+                        person: newValue,
+                        next:   fl.head,
+                }
+                fl.head = newNode
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := fl.head
+        for current.next != nil </span><span class="cov0" title="0">{
+                if current.next.person == targetValue </span><span class="cov0" title="0">{
+                        newNode := &amp;Node{
+                                person: newValue,
+                                next:   current.next,
+                        }
+                        current.next = newNode
+                        return
+                }</span>
+                <span class="cov0" title="0">current = current.next</span>
+        }
+
+        <span class="cov8" title="1">fmt.Printf("Error: element '%s' not found in list\n", targetValue)</span>
+}
+
+func (fl *ForwardList) SerializeForwardList() []byte <span class="cov8" title="1">{
+        if fl.head == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">totalSize := 4 
+        current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                totalSize += 4 
+                totalSize += len(current.person)
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+
+        length := fl.GetLength()
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(length &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        current = fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                strLen := len(current.person)
+                for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                        buffer[ptr+i] = byte(strLen &gt;&gt; (i * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                copy(buffer[ptr:], current.person)
+                ptr += strLen
+
+                current = current.next</span>
+        }
+
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (fl *ForwardList) DeserializeForwardList(data []byte) <span class="cov8" title="1">{
+        fl.Delete()
+
+        if len(data) == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+
+        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">length := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                length |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        if length == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">strLen := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                strLen |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        if ptr+strLen &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">first := string(data[ptr : ptr+strLen])
+        ptr += strLen
+
+        fl.CreateFL(first)
+
+        for i := 1; i &lt; length; i++ </span><span class="cov8" title="1">{
+                if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">strLen := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        strLen |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                if ptr+strLen &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">val := string(data[ptr : ptr+strLen])
+                ptr += strLen
+                fl.AddEnd(val)</span>
+        }
+}
+
+func (fl *ForwardList) ForwardListToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+        if output["forwardlists"] == nil </span><span class="cov8" title="1">{
+                output["forwardlists"] = make(map[string]interface{})
+        }</span>
+
+        <span class="cov8" title="1">forwardlists := output["forwardlists"].(map[string]interface{})
+        listData := make(map[string]interface{})
+        listData["elements"] = make([]interface{}, 0)
+
+        current := fl.head
+        for current != nil </span><span class="cov8" title="1">{
+                listData["elements"] = append(listData["elements"].([]interface{}), current.person)
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">forwardlists[name] = listData</span>
+}</pre>
+		
+		<pre class="file" id="file5" style="display: none">package structures
+
+import (
+        "fmt"
+        "hash/fnv"
+        "math"
+)
+
+type OpenSet struct {
+        Table *Array
+        State *Array
+        Size  int
+        Count int
+}
+
+func NewOpenSet(sz int) *OpenSet <span class="cov8" title="1">{
+    if sz &lt;= 0 </span><span class="cov8" title="1">{
+        sz = 10 
+    }</span>
+    
+    <span class="cov8" title="1">table := NewArray(sz)
+    state := NewArray(sz)
+    
+    for i := 0; i &lt; sz; i++ </span><span class="cov8" title="1">{
+        state.ReplaceIndex(EMPTY, i)
+    }</span>
+    
+    <span class="cov8" title="1">return &amp;OpenSet{
+        Table: table,
+        State: state,
+        Size:  sz,
+        Count: 0,
+    }</span>
+}
+
+func NewOpenSetFromJSON(name string, input map[string]interface{}) *OpenSet <span class="cov8" title="1">{
+        Table := NewArray(10)
+        State := NewArray(10)
+        
+        for i := 0; i &lt; 10; i++ </span><span class="cov8" title="1">{
+                State.ReplaceIndex(EMPTY, i)
+        }</span>
+        
+        <span class="cov8" title="1">s := &amp;OpenSet{
+                Table: Table,
+                State: State,
+                Size:  10,
+                Count: 0,
+        }
+
+        if opensets, ok := input["opensets"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                if setData, ok := opensets[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                        if elements, ok := setData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                                for _, element := range elements </span><span class="cov8" title="1">{
+                                        if str, ok := element.(string); ok </span><span class="cov8" title="1">{
+                                                s.Put(str)
+                                        }</span>
+                                }
+                        }
+                }
+        }
+
+        <span class="cov8" title="1">return s</span>
+}
+
+func (os *OpenSet) findIndex(key string) int <span class="cov8" title="1">{
+        h := os.hash(key)
+
+        for i := 0; i &lt; os.Size; i++ </span><span class="cov8" title="1">{
+                index := (h + i) % os.Size
+                
+                State, err := os.State.GetIndex(index)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">slotState, ok := State.(SlotState)
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">if slotState == EMPTY </span><span class="cov8" title="1">{
+                        return -1
+                }</span>
+                
+                <span class="cov8" title="1">if slotState == OCCUPIED </span><span class="cov8" title="1">{
+                        TableVal, err := os.Table.GetIndex(index)
+                        if err != nil </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        
+                        <span class="cov8" title="1">if TableValStr, ok := TableVal.(string); ok &amp;&amp; TableValStr == key </span><span class="cov8" title="1">{
+                                return index
+                        }</span>
+                }
+        }
+        
+        <span class="cov0" title="0">return -1</span>
+}
+
+func (os *OpenSet) findSlot(key string) int <span class="cov8" title="1">{
+        h := os.hash(key)
+        firstDeleted := -1
+
+        for i := 0; i &lt; os.Size; i++ </span><span class="cov8" title="1">{
+                index := (h + i) % os.Size
+                
+                State, err := os.State.GetIndex(index)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">slotState, ok := State.(SlotState)
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">if slotState == OCCUPIED </span><span class="cov8" title="1">{
+                        TableVal, err := os.Table.GetIndex(index)
+                        if err != nil </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        
+                        <span class="cov8" title="1">if TableValStr, ok := TableVal.(string); ok &amp;&amp; TableValStr == key </span><span class="cov8" title="1">{
+                                return -1
+                        }</span>
+                } else<span class="cov8" title="1"> if slotState == EMPTY </span><span class="cov8" title="1">{
+                        if firstDeleted != -1 </span><span class="cov0" title="0">{
+                                return firstDeleted
+                        }</span>
+                        <span class="cov8" title="1">return index</span>
+                } else<span class="cov8" title="1"> if slotState == DELETED &amp;&amp; firstDeleted == -1 </span><span class="cov8" title="1">{
+                        firstDeleted = index
+                }</span>
+        }
+        
+        <span class="cov8" title="1">return -2</span>
+}
+
+func (os *OpenSet) Put(key string) <span class="cov8" title="1">{
+        if os.Count+1 &gt; os.Size </span><span class="cov0" title="0">{
+                newSize := int(math.Max(2, float64(os.Size*2)))
+                os.Resize(newSize)
+        }</span>
+
+        <span class="cov8" title="1">for </span><span class="cov8" title="1">{
+                slot := os.findSlot(key)
+                if slot &gt;= 0 </span><span class="cov8" title="1">{
+                        os.Table.ReplaceIndex(key, slot)
+                        os.State.ReplaceIndex(OCCUPIED, slot)
+                        os.Count++
+
+                        if os.Count &gt;= os.Size </span><span class="cov8" title="1">{
+                                newSize := int(math.Max(2, float64(os.Size*2)))
+                                os.Resize(newSize)
+                        }</span>
+
+                        <span class="cov8" title="1">return</span>
+                } else<span class="cov8" title="1"> if slot == -2 </span><span class="cov8" title="1">{
+                        newSize := int(math.Max(2, float64(os.Size*2)))
+                        os.Resize(newSize)
+                }</span> else<span class="cov8" title="1"> {
+                        return 
+                }</span>
+        }
+}
+
+func (os *OpenSet) Find(key string) bool <span class="cov8" title="1">{
+        return os.findIndex(key) != -1
+}</span>
+
+func (os *OpenSet) Del(key string) bool <span class="cov8" title="1">{
+        index := os.findIndex(key)
+        if index != -1 </span><span class="cov8" title="1">{
+                os.State.ReplaceIndex(DELETED, index)
+                os.Count--
+                return true
+        }</span>
+        <span class="cov8" title="1">return false</span>
+}
+
+func (os *OpenSet) Resize(newSize int) <span class="cov8" title="1">{
+        oldTable := os.Table
+        oldState := os.State
+        oldSize := os.Size
+
+        os.Table = NewArray(newSize)
+        os.State = NewArray(newSize)
+        os.Size = newSize
+        os.Count = 0
+
+        for i := 0; i &lt; newSize; i++ </span><span class="cov8" title="1">{
+                os.State.ReplaceIndex(EMPTY, i)
+        }</span>
+
+        <span class="cov8" title="1">for i := 0; i &lt; oldSize; i++ </span><span class="cov8" title="1">{
+                State, err := oldState.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">slotState, ok := State.(SlotState)
+                if !ok || slotState != OCCUPIED </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">key, err := oldTable.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">if keyStr, ok := key.(string); ok </span><span class="cov8" title="1">{
+                        os.Put(keyStr)
+                }</span>
+        }
+}
+
+func (os *OpenSet) Print() <span class="cov8" title="1">{
+        for i := 0; i &lt; os.Size; i++ </span><span class="cov8" title="1">{
+                fmt.Print(i, ": ")
+                
+                State, err := os.State.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">slotState, ok := State.(SlotState)
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">if slotState == OCCUPIED </span><span class="cov8" title="1">{
+                        TableVal, err := os.Table.GetIndex(i)
+                        if err != nil </span><span class="cov0" title="0">{
+                                fmt.Println("[ERROR]")
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">fmt.Printf("[%v]", TableVal)</span>
+                } else<span class="cov8" title="1"> if slotState == DELETED </span><span class="cov0" title="0">{
+                        fmt.Print("[DELETED]")
+                }</span> else<span class="cov8" title="1"> {
+                        fmt.Print("[EMPTY]")
+                }</span>
+                <span class="cov8" title="1">fmt.Println()</span>
+        }
+}
+
+func (s *OpenSet) hash(key string) int <span class="cov8" title="1">{
+    if s.Size &lt;= 0 </span><span class="cov0" title="0">{
+        return 0
+    }</span>
+    <span class="cov8" title="1">h := fnv.New32a()
+    h.Write([]byte(key))
+    hashValue := int(h.Sum32())
+    result := hashValue % s.Size
+    if result &lt; 0 </span><span class="cov0" title="0">{
+        result = (result + s.Size) % s.Size
+    }</span>
+    <span class="cov8" title="1">return result</span>
+}
+
+func (os *OpenSet) SerializeOpenSet() []byte <span class="cov8" title="1">{
+        if os.Count == 0 </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">var items []string
+
+        for i := 0; i &lt; os.Size; i++ </span><span class="cov8" title="1">{
+                State, err := os.State.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">slotState, ok := State.(SlotState)
+                if !ok || slotState != OCCUPIED </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">TableVal, err := os.Table.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">if str, ok := TableVal.(string); ok </span><span class="cov8" title="1">{
+                        items = append(items, str)
+                }</span>
+        }
+
+        <span class="cov8" title="1">if len(items) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">totalSize := 4 
+        for _, item := range items </span><span class="cov8" title="1">{
+                totalSize += 4
+                totalSize += len(item)
+        }</span>
+
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+
+        cnt := len(items)
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(cnt &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        for _, item := range items </span><span class="cov8" title="1">{
+                sl := len(item)
+                for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                        buffer[ptr+i] = byte(sl &gt;&gt; (i * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                copy(buffer[ptr:], item)
+                ptr += sl</span>
+        }
+
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (os *OpenSet) DeserializeOpenSet(data []byte) <span class="cov8" title="1">{
+        if os.Table != nil </span><span class="cov8" title="1">{
+                os.Table = nil
+        }</span>
+        <span class="cov8" title="1">if os.State != nil </span><span class="cov8" title="1">{
+                os.State = nil
+        }</span>
+        <span class="cov8" title="1">os.Count = 0
+        os.Size = 0
+
+        if len(data) == 0 </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+
+        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">cnt := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                cnt |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        if cnt &lt;= 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">newSize := int(math.Max(1, float64(cnt)))
+        os.Table = NewArray(newSize)
+        os.State = NewArray(newSize)
+        os.Size = newSize
+        os.Count = 0
+
+        for i := 0; i &lt; newSize; i++ </span><span class="cov8" title="1">{
+                os.State.ReplaceIndex(EMPTY, i)
+        }</span>
+
+        <span class="cov8" title="1">for i := 0; i &lt; cnt; i++ </span><span class="cov8" title="1">{
+                sl := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        sl |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                val := string(data[ptr : ptr+sl])
+                ptr += sl
+                os.Put(val)</span>
+        }
+}
+
+func (os *OpenSet) OpenSetToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+        if output["opensets"] == nil </span><span class="cov8" title="1">{
+                output["opensets"] = make(map[string]interface{})
+        }</span>
+
+        <span class="cov8" title="1">opensets := output["opensets"].(map[string]interface{})
+        setData := make(map[string]interface{})
+        setData["elements"] = make([]interface{}, 0)
+
+        for i := 0; i &lt; os.Size; i++ </span><span class="cov8" title="1">{
+                State, err := os.State.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">slotState, ok := State.(SlotState)
+                if !ok || slotState != OCCUPIED </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">TableVal, err := os.Table.GetIndex(i)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                
+                <span class="cov8" title="1">setData["elements"] = append(setData["elements"].([]interface{}), TableVal)</span>
+        }
+
+        <span class="cov8" title="1">opensets[name] = setData</span>
+}</pre>
+		
+		<pre class="file" id="file6" style="display: none">package structures
+
+import (
+        "errors"
+        "fmt"
+)
+
+type QNode struct {
+        film string
+        next *QNode
+}
+
+type Queue struct {
+        head *QNode
+        tail *QNode
+}
+
+func NewQueue() *Queue <span class="cov8" title="1">{
+        return &amp;Queue{
+                head: nil,
+                tail: nil,
+        }
+}</span>
+
+func NewQueueFromJSON(name string, input map[string]interface{}) *Queue <span class="cov8" title="1">{
+        q := &amp;Queue{
+                head: nil,
+                tail: nil,
+        }
+
+        if queues, ok := input["queues"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                if queueData, ok := queues[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+                        if elements, ok := queueData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                                for _, element := range elements </span><span class="cov8" title="1">{
+                                        if str, ok := element.(string); ok </span><span class="cov8" title="1">{
+                                                q.Push(str)
+                                        }</span>
+                                }
+                        }
+                }
+        }
+
+        <span class="cov8" title="1">return q</span>
+}
+
+func (q *Queue) CreateQNode(key string) *QNode <span class="cov8" title="1">{
+        return &amp;QNode{
+                film: key,
+                next: nil,
+        }
+}</span>
+
+func (q *Queue) Push(data string) <span class="cov8" title="1">{
+        newNode := q.CreateQNode(data)
+        if q.tail != nil </span><span class="cov8" title="1">{
+                q.tail.next = newNode
+        }</span>
+        <span class="cov8" title="1">q.tail = newNode
+
+        if q.head == nil </span><span class="cov8" title="1">{
+                q.head = newNode
+        }</span>
+}
+
+func (q *Queue) Pop() <span class="cov8" title="1">{
+        if q.head == nil </span><span class="cov0" title="0">{
+                fmt.Println("Queue is empty")
+                return
+        }</span>
+
+        <span class="cov8" title="1">deleteNode := q.head
+        q.head = deleteNode.next
+
+        if q.head == nil </span><span class="cov8" title="1">{
+                q.tail = nil
+        }</span>
+
+        <span class="cov8" title="1">deleteNode = nil</span> 
+}
+
+func (q *Queue) Print() <span class="cov0" title="0">{
+        fmt.Println("Расписание кино")
+        current := q.head
+        for current != nil </span><span class="cov0" title="0">{
+                fmt.Println(current.film)
+                current = current.next
+        }</span>
+        <span class="cov0" title="0">fmt.Println()</span>
+}
+
+func (q *Queue) Front() (string, error) <span class="cov8" title="1">{
+        if q.head == nil </span><span class="cov8" title="1">{
+                return "", errors.New("queue is empty")
+        }</span>
+        <span class="cov8" title="1">return q.head.film, nil</span>
+}
+
+func (q *Queue) Length() int <span class="cov8" title="1">{
+        count := 0
+        current := q.head
+        for current != nil </span><span class="cov8" title="1">{
+                count++
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">return count</span>
+}
+
+func (q *Queue) DeleteQueue() <span class="cov8" title="1">{
+        current := q.head
+        for current != nil </span><span class="cov0" title="0">{
+                next := current.next
+                current = nil 
+                current = next
+        }</span>
+        <span class="cov8" title="1">q.head = nil
+        q.tail = nil</span>
+}
+
+func (q *Queue) SerializeQueue() []byte <span class="cov8" title="1">{
+        if q.head == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        <span class="cov8" title="1">totalSize := 4
+        current := q.head
+        for current != nil </span><span class="cov8" title="1">{
+                totalSize += 4
+                totalSize += len(current.film)
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+
+        length := q.Length()
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(length &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        current = q.head
+        for current != nil </span><span class="cov8" title="1">{
+                strLen := len(current.film)
+                for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                        buffer[ptr+i] = byte(strLen &gt;&gt; (i * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                copy(buffer[ptr:], current.film)
+                ptr += strLen
+
+                current = current.next</span>
+        }
+
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (q *Queue) DeserializeQueue(data []byte) <span class="cov8" title="1">{
+        q.DeleteQueue()
+
+        if len(data) == 0 </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+
+        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">length := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                length |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+                if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">strLen := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        strLen |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                if ptr+strLen &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">val := string(data[ptr : ptr+strLen])
+                ptr += strLen
+                q.Push(val)</span>
+        }
+}
+
+func (q *Queue) QueueToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+        if output["queues"] == nil </span><span class="cov8" title="1">{
+                output["queues"] = make(map[string]interface{})
+        }</span>
+
+        <span class="cov8" title="1">queues := output["queues"].(map[string]interface{})
+        queueData := make(map[string]interface{})
+        queueData["elements"] = make([]interface{}, 0)
+
+        current := q.head
+        for current != nil </span><span class="cov8" title="1">{
+                queueData["elements"] = append(queueData["elements"].([]interface{}), current.film)
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">queues[name] = queueData</span>
+}</pre>
+		
+		<pre class="file" id="file7" style="display: none">package structures
+
+import (
+        "errors"
+        "fmt"
+)
+
+type SNode struct {
+        Ingredient string
+        next       *SNode
+}
+
+type Stack struct {
+        head *SNode
+}
+
+
+func NewStack() *Stack <span class="cov8" title="1">{
+        return &amp;Stack{
+                head: nil,
+        }
+}</span>
+
+func NewStackFromJSON(name string, input map[string]interface{}) *Stack <span class="cov8" title="1">{
+    s := &amp;Stack{
+        head: nil,
+    }
+
+    if stacks, ok := input["stacks"].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+        if stackData, ok := stacks[name].(map[string]interface{}); ok </span><span class="cov8" title="1">{
+            if elements, ok := stackData["elements"].([]interface{}); ok </span><span class="cov8" title="1">{
+                
+                for i := len(elements) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+                    if str, ok := elements[i].(string); ok </span><span class="cov8" title="1">{
+                        s.Push(str)
+                    }</span>
+                }
+            }
+        }
+    }
+
+    <span class="cov8" title="1">return s</span>
+}
+
+func (s *Stack) CreateSNode(key string) *SNode <span class="cov8" title="1">{
+        return &amp;SNode{
+                Ingredient: key,
+                next:       nil,
+        }
+}</span>
+
+func (s *Stack) Push(data string) <span class="cov8" title="1">{
+        newNode := &amp;SNode{
+                Ingredient: data,
+                next:       s.head,
+        }
+        s.head = newNode
+}</span>
+
+func (s *Stack) Pop() <span class="cov8" title="1">{
+        if s.head == nil </span><span class="cov0" title="0">{
+                fmt.Println("Stack is empty")
+                return
+        }</span>
+        <span class="cov8" title="1">deleteNode := s.head
+        s.head = deleteNode.next
+        deleteNode = nil</span> 
+}
+
+func (s *Stack) Print() <span class="cov8" title="1">{
+        fmt.Println("Идеальный бургер")
+        current := s.head
+        for current != nil </span><span class="cov8" title="1">{
+                fmt.Println(current.Ingredient)
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">fmt.Println()</span>
+}
+
+func (s *Stack) Peek() (string, error) <span class="cov8" title="1">{
+        if s.head == nil </span><span class="cov8" title="1">{
+                return "", errors.New("stack is empty")
+        }</span>
+        <span class="cov8" title="1">return s.head.Ingredient, nil</span>
+}
+
+func (s *Stack) Length() int <span class="cov8" title="1">{
+        count := 0
+        current := s.head
+        for current != nil </span><span class="cov8" title="1">{
+                count++
+                current = current.next
+        }</span>
+        <span class="cov8" title="1">return count</span>
+}
+
+func (s *Stack) EatBurger() <span class="cov8" title="1">{
+        for s.head != nil </span><span class="cov8" title="1">{
+                s.Pop()
+        }</span>
+}
+
+func (s *Stack) SerializeStack() []byte <span class="cov8" title="1">{
+        if s.head == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+
+        
+        <span class="cov8" title="1">totalSize := 4
+        current := s.head
+        for current != nil </span><span class="cov8" title="1">{
+                totalSize += 4 
+                totalSize += len(current.Ingredient)
+                current = current.next
+        }</span>
+
+        <span class="cov8" title="1">buffer := make([]byte, totalSize)
+        ptr := 0
+
+        length := s.Length()
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                buffer[ptr+i] = byte(length &gt;&gt; (i * 8))
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        current = s.head
+        for current != nil </span><span class="cov8" title="1">{
+                strLen := len(current.Ingredient)
+                for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                        buffer[ptr+i] = byte(strLen &gt;&gt; (i * 8))
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                copy(buffer[ptr:], current.Ingredient)
+                ptr += strLen
+
+                current = current.next</span>
+        }
+
+        <span class="cov8" title="1">return buffer</span>
+}
+
+func (s *Stack) DeserializeStack(data []byte) <span class="cov8" title="1">{
+        s.EatBurger()
+
+        if len(data) == 0 </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">ptr := 0
+        end := len(data)
+
+        if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">length := 0
+        for i := 0; i &lt; 4; i++ </span><span class="cov8" title="1">{
+                length |= int(data[ptr+i]) &lt;&lt; (i * 8)
+        }</span>
+        <span class="cov8" title="1">ptr += 4
+
+        tempStack := NewStack()
+
+        for i := 0; i &lt; length; i++ </span><span class="cov8" title="1">{
+                if ptr+4 &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">strLen := 0
+                for j := 0; j &lt; 4; j++ </span><span class="cov8" title="1">{
+                        strLen |= int(data[ptr+j]) &lt;&lt; (j * 8)
+                }</span>
+                <span class="cov8" title="1">ptr += 4
+
+                if ptr+strLen &gt; end </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov8" title="1">val := string(data[ptr : ptr+strLen])
+                ptr += strLen
+                tempStack.Push(val)</span>
+        }
+
+        <span class="cov8" title="1">for tempStack.head != nil </span><span class="cov8" title="1">{
+                val, _ := tempStack.Peek()
+                s.Push(val)
+                tempStack.Pop()
+        }</span>
+}
+
+func (s *Stack) StackToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+    if output["stacks"] == nil </span><span class="cov8" title="1">{
+        output["stacks"] = make(map[string]interface{})
+    }</span>
+
+    <span class="cov8" title="1">stacks := output["stacks"].(map[string]interface{})
+    stackData := make(map[string]interface{})
+    stackData["elements"] = make([]interface{}, 0)
+
+    var elements []string
+    current := s.head
+    for current != nil </span><span class="cov8" title="1">{
+        elements = append(elements, current.Ingredient)
+        current = current.next
+    }</span>
+    
+    <span class="cov8" title="1">for i := len(elements) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+        stackData["elements"] = append(stackData["elements"].([]interface{}), elements[i])
+    }</span>
+
+    <span class="cov8" title="1">stacks[name] = stackData</span>
+}</pre>
+		
+		<pre class="file" id="file8" style="display: none">package structures
+
+import (
+        "errors"
+        "fmt"
+)
+
+type Color int
+
+const (
+        Black Color = iota
+        Red
+)
+
+type TNode struct {
+        Data   int
+        Color  Color
+        Parent *TNode
+        Left   *TNode
+        Right  *TNode
+}
+
+type RBTree struct {
+        Root *TNode
+}
+
+func NewRBTree() *RBTree <span class="cov8" title="1">{
+        return &amp;RBTree{
+                Root: nil,
+        }
+}</span>
+
+func NewRBTreeFromJSON(name string, input map[string]interface{}) *RBTree <span class="cov8" title="1">{
+        tree := &amp;RBTree{
+                Root: nil,
+        }
+
+        if trees, ok := input["trees"].(map[string]interface{}); ok </span><span class="cov0" title="0">{
+                if treeData, ok := trees[name].(map[string]interface{}); ok </span><span class="cov0" title="0">{
+                        if elements, ok := treeData["elements"].([]interface{}); ok </span><span class="cov0" title="0">{
+                                for _, element := range elements </span><span class="cov0" title="0">{
+                                        if num, ok := element.(float64); ok </span><span class="cov0" title="0">{
+                                                tree.InsertValue(int(num))
+                                        }</span>
+                                }
+                        }
+                }
+        }
+
+        <span class="cov8" title="1">return tree</span>
+}
+
+func (tree *RBTree) GetColor(node *TNode) Color <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return Black
+        }</span>
+        <span class="cov8" title="1">return node.Color</span>
+}
+
+func (tree *RBTree) SetColor(node *TNode, Color Color) <span class="cov8" title="1">{
+        if node != nil </span><span class="cov8" title="1">{
+                node.Color = Color
+        }</span>
+}
+
+func (tree *RBTree) RotateLeft(node *TNode) <span class="cov8" title="1">{
+        if node == nil || node.Right == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">rightChild := node.Right
+        node.Right = rightChild.Left
+        if rightChild.Left != nil </span><span class="cov8" title="1">{
+                rightChild.Left.Parent = node
+        }</span>
+        <span class="cov8" title="1">rightChild.Parent = node.Parent
+
+        if node.Parent == nil </span><span class="cov8" title="1">{
+                tree.Root = rightChild
+        }</span> else<span class="cov8" title="1"> if node == node.Parent.Left </span><span class="cov8" title="1">{
+                node.Parent.Left = rightChild
+        }</span> else<span class="cov8" title="1"> {
+                node.Parent.Right = rightChild
+        }</span>
+
+        <span class="cov8" title="1">rightChild.Left = node
+        node.Parent = rightChild</span>
+}
+
+func (tree *RBTree) RotateRight(node *TNode) <span class="cov8" title="1">{
+        if node == nil || node.Left == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">leftChild := node.Left
+        node.Left = leftChild.Right
+        if leftChild.Right != nil </span><span class="cov8" title="1">{
+                leftChild.Right.Parent = node
+        }</span>
+        <span class="cov8" title="1">leftChild.Parent = node.Parent
+
+        if node.Parent == nil </span><span class="cov8" title="1">{
+                tree.Root = leftChild
+        }</span> else<span class="cov8" title="1"> if node == node.Parent.Left </span><span class="cov0" title="0">{
+                node.Parent.Left = leftChild
+        }</span> else<span class="cov8" title="1"> {
+                node.Parent.Right = leftChild
+        }</span>
+
+        <span class="cov8" title="1">leftChild.Right = node
+        node.Parent = leftChild</span>
+}
+
+func (tree *RBTree) FixInsertRBTree(node *TNode) <span class="cov8" title="1">{
+        for node != tree.Root &amp;&amp; tree.GetColor(node) == Red &amp;&amp; tree.GetColor(node.Parent) == Red </span><span class="cov8" title="1">{
+                parent := node.Parent
+                grandParent := parent.Parent
+
+                if parent == grandParent.Left </span><span class="cov8" title="1">{
+                        uncle := grandParent.Right
+                        if tree.GetColor(uncle) == Red </span><span class="cov8" title="1">{
+                                tree.SetColor(parent, Black)
+                                tree.SetColor(uncle, Black)
+                                tree.SetColor(grandParent, Red)
+                                node = grandParent
+                        }</span> else<span class="cov8" title="1"> {
+                                if node == parent.Right </span><span class="cov0" title="0">{
+                                        tree.RotateLeft(parent)
+                                        node = parent
+                                        parent = node.Parent
+                                }</span>
+                                <span class="cov8" title="1">tree.RotateRight(grandParent)
+                                tmp := parent.Color
+                                parent.Color = grandParent.Color
+                                grandParent.Color = tmp
+                                node = parent</span>
+                        }
+                } else<span class="cov8" title="1"> {
+                        uncle := grandParent.Left
+                        if tree.GetColor(uncle) == Red </span><span class="cov8" title="1">{
+                                tree.SetColor(parent, Black)
+                                tree.SetColor(uncle, Black)
+                                tree.SetColor(grandParent, Red)
+                                node = grandParent
+                        }</span> else<span class="cov8" title="1"> {
+                                if node == parent.Left </span><span class="cov8" title="1">{
+                                        tree.RotateRight(parent)
+                                        node = parent
+                                        parent = node.Parent
+                                }</span>
+                                <span class="cov8" title="1">tree.RotateLeft(grandParent)
+                                tmp := parent.Color
+                                parent.Color = grandParent.Color
+                                grandParent.Color = tmp
+                                node = parent</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">tree.SetColor(tree.Root, Black)</span>
+}
+
+func (tree *RBTree) Transplant(u, v *TNode) <span class="cov8" title="1">{
+        if u.Parent == nil </span><span class="cov8" title="1">{
+                tree.Root = v
+        }</span> else<span class="cov8" title="1"> if u == u.Parent.Left </span><span class="cov8" title="1">{
+                u.Parent.Left = v
+        }</span> else<span class="cov8" title="1"> {
+                u.Parent.Right = v
+        }</span>
+        <span class="cov8" title="1">if v != nil </span><span class="cov8" title="1">{
+                v.Parent = u.Parent
+        }</span>
+}
+
+func (tree *RBTree) MinValueNode(node *TNode) *TNode <span class="cov8" title="1">{
+        for node != nil &amp;&amp; node.Left != nil </span><span class="cov8" title="1">{
+                node = node.Left
+        }</span>
+        <span class="cov8" title="1">return node</span>
+}
+
+func (tree *RBTree) FindNode(data int) *TNode <span class="cov8" title="1">{
+        current := tree.Root
+        for current != nil </span><span class="cov8" title="1">{
+                if data == current.Data </span><span class="cov8" title="1">{
+                        return current
+                }</span>
+                <span class="cov8" title="1">if data &lt; current.Data </span><span class="cov8" title="1">{
+                        current = current.Left
+                }</span> else<span class="cov8" title="1"> {
+                        current = current.Right
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (tree *RBTree) FixDeleteRBTree(x *TNode) <span class="cov8" title="1">{
+        for x != tree.Root &amp;&amp; x != nil &amp;&amp; x.Parent != nil &amp;&amp; tree.GetColor(x) == Black </span><span class="cov8" title="1">{
+                if x == x.Parent.Left </span><span class="cov8" title="1">{
+                        w := x.Parent.Right
+                        if w == nil </span><span class="cov0" title="0">{
+                                x = x.Parent
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">if tree.GetColor(w) == Red </span><span class="cov8" title="1">{
+                                tree.SetColor(w, Black)
+                                tree.SetColor(x.Parent, Red)
+                                tree.RotateLeft(x.Parent)
+                                w = x.Parent.Right
+                                if w == nil </span><span class="cov0" title="0">{
+                                        x = x.Parent
+                                        continue</span>
+                                }
+                        }
+                        <span class="cov8" title="1">if tree.GetColor(w.Left) == Black &amp;&amp; tree.GetColor(w.Right) == Black </span><span class="cov8" title="1">{
+                                tree.SetColor(w, Red)
+                                x = x.Parent
+                        }</span> else<span class="cov8" title="1"> {
+                                if tree.GetColor(w.Right) == Black </span><span class="cov8" title="1">{
+                                        tree.SetColor(w.Left, Black)
+                                        tree.SetColor(w, Red)
+                                        tree.RotateRight(w)
+                                        w = x.Parent.Right
+                                        if w == nil </span><span class="cov0" title="0">{
+                                                x = x.Parent
+                                                continue</span>
+                                        }
+                                }
+                                <span class="cov8" title="1">tree.SetColor(w, x.Parent.Color)
+                                tree.SetColor(x.Parent, Black)
+                                tree.SetColor(w.Right, Black)
+                                tree.RotateLeft(x.Parent)
+                                x = tree.Root</span>
+                        }
+                } else<span class="cov8" title="1"> {
+                        w := x.Parent.Left
+                        if w == nil </span><span class="cov0" title="0">{
+                                x = x.Parent
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">if tree.GetColor(w) == Red </span><span class="cov8" title="1">{
+                                tree.SetColor(w, Black)
+                                tree.SetColor(x.Parent, Red)
+                                tree.RotateRight(x.Parent)
+                                w = x.Parent.Left
+                                if w == nil </span><span class="cov0" title="0">{
+                                        x = x.Parent
+                                        continue</span>
+                                }
+                        }
+                        <span class="cov8" title="1">if tree.GetColor(w.Right) == Black &amp;&amp; tree.GetColor(w.Left) == Black </span><span class="cov8" title="1">{
+                                tree.SetColor(w, Red)
+                                x = x.Parent
+                        }</span> else<span class="cov8" title="1"> {
+                                if tree.GetColor(w.Left) == Black </span><span class="cov8" title="1">{
+                                        tree.SetColor(w.Right, Black)
+                                        tree.SetColor(w, Red)
+                                        tree.RotateLeft(w)
+                                        w = x.Parent.Left
+                                        if w == nil </span><span class="cov0" title="0">{
+                                                x = x.Parent
+                                                continue</span>
+                                        }
+                                }
+                                <span class="cov8" title="1">tree.SetColor(w, x.Parent.Color)
+                                tree.SetColor(x.Parent, Black)
+                                tree.SetColor(w.Left, Black)
+                                tree.RotateRight(x.Parent)
+                                x = tree.Root</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">if x != nil </span><span class="cov8" title="1">{
+                tree.SetColor(x, Black)
+        }</span>
+}
+
+func (tree *RBTree) Find(node *TNode, data int) *TNode <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                panic(errors.New("Does not exist"))</span>
+        }
+        <span class="cov8" title="1">if data == node.Data </span><span class="cov8" title="1">{
+                return node
+        }</span>
+        <span class="cov8" title="1">if data &lt; node.Data </span><span class="cov8" title="1">{
+                return tree.Find(node.Left, data)
+        }</span>
+        <span class="cov8" title="1">return tree.Find(node.Right, data)</span>
+}
+
+func (tree *RBTree) MergeHelper(sourceNode *TNode) <span class="cov8" title="1">{
+        if sourceNode == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">tree.InsertValue(sourceNode.Data)
+        tree.MergeHelper(sourceNode.Left)
+        tree.MergeHelper(sourceNode.Right)</span>
+}
+
+func (tree *RBTree) PreoderPrint(node *TNode) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">fmt.Print(node.Data, " ")
+        tree.PreoderPrint(node.Left)
+        tree.PreoderPrint(node.Right)</span>
+}
+
+func (tree *RBTree) InorderPrint(node *TNode) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">tree.InorderPrint(node.Left)
+        fmt.Print(node.Data, " ")
+        tree.InorderPrint(node.Right)</span>
+}
+
+func (tree *RBTree) PostorderPrint(node *TNode) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">tree.PostorderPrint(node.Left)
+        tree.PostorderPrint(node.Right)
+        fmt.Print(node.Data, " ")</span>
+}
+
+func (tree *RBTree) FreeTree(node *TNode) <span class="cov0" title="0">{
+        if node == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">tree.FreeTree(node.Left)
+        tree.FreeTree(node.Right)
+        node = nil</span>
+}
+
+func (tree *RBTree) InsertValue(value int) <span class="cov8" title="1">{
+        node := &amp;TNode{
+                Data:   value,
+                Color:  Red,
+                Parent: nil,
+                Left:   nil,
+                Right:  nil,
+        }
+        
+        if tree.Root == nil </span><span class="cov8" title="1">{
+                tree.Root = node
+                tree.SetColor(tree.Root, Black)
+                return
+        }</span>
+
+        <span class="cov8" title="1">current := tree.Root
+        var parent *TNode
+        for current != nil </span><span class="cov8" title="1">{
+                parent = current
+                if value &lt; current.Data </span><span class="cov8" title="1">{
+                        current = current.Left
+                }</span> else<span class="cov8" title="1"> {
+                        current = current.Right
+                }</span>
+        }
+
+        <span class="cov8" title="1">node.Parent = parent
+        if parent == nil </span><span class="cov0" title="0">{
+                tree.Root = node
+        }</span> else<span class="cov8" title="1"> if value &lt; parent.Data </span><span class="cov8" title="1">{
+                parent.Left = node
+        }</span> else<span class="cov8" title="1"> {
+                parent.Right = node
+        }</span>
+
+        <span class="cov8" title="1">tree.FixInsertRBTree(node)</span>
+}
+
+func (tree *RBTree) DeleteValue(data int) <span class="cov8" title="1">{
+        nodeToDelete := tree.FindNode(data)
+        if nodeToDelete == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+
+        <span class="cov8" title="1">x := (*TNode)(nil)
+        y := nodeToDelete
+        yOriginalColor := y.Color
+
+        if nodeToDelete.Left == nil </span><span class="cov8" title="1">{
+                x = nodeToDelete.Right
+                tree.Transplant(nodeToDelete, nodeToDelete.Right)
+        }</span> else<span class="cov8" title="1"> if nodeToDelete.Right == nil </span><span class="cov8" title="1">{
+                x = nodeToDelete.Left
+                tree.Transplant(nodeToDelete, nodeToDelete.Left)
+        }</span> else<span class="cov0" title="0"> {
+                y = tree.MinValueNode(nodeToDelete.Right)
+                yOriginalColor = y.Color
+                x = y.Right
+
+                if y.Parent == nodeToDelete </span><span class="cov0" title="0">{
+                        if x != nil </span><span class="cov0" title="0">{
+                                x.Parent = y
+                        }</span>
+                } else<span class="cov0" title="0"> {
+                        tree.Transplant(y, y.Right)
+                        y.Right = nodeToDelete.Right
+                        y.Right.Parent = y
+                }</span>
+                <span class="cov0" title="0">tree.Transplant(nodeToDelete, y)
+                y.Left = nodeToDelete.Left
+                y.Left.Parent = y
+                y.Color = nodeToDelete.Color</span>
+        }
+
+        <span class="cov8" title="1">nodeToDelete = nil
+
+        if yOriginalColor == Black </span><span class="cov8" title="1">{
+                tree.FixDeleteRBTree(x)
+        }</span>
+}
+
+func (tree *RBTree) IsFind(data int) bool <span class="cov8" title="1">{
+        return tree.FindNode(data) != nil
+}</span>
+
+func (tree *RBTree) MergeTrees(sourceTree *RBTree) <span class="cov8" title="1">{
+        tree.MergeHelper(sourceTree.Root)
+}</span>
+
+func (tree *RBTree) PreoderPrintPublic() <span class="cov8" title="1">{
+        tree.PreoderPrint(tree.Root)
+        fmt.Println()
+}</span>
+
+func (tree *RBTree) InorderPrintPublic() <span class="cov8" title="1">{
+        tree.InorderPrint(tree.Root)
+        fmt.Println()
+}</span>
+
+func (tree *RBTree) PostorderPrintPublic() <span class="cov8" title="1">{
+        tree.PostorderPrint(tree.Root)
+        fmt.Println()
+}</span>
+
+func (tree *RBTree) PrintWidth() <span class="cov8" title="1">{
+        if tree.Root == nil </span><span class="cov8" title="1">{
+                fmt.Println("Дерево пустое")
+                return
+        }</span>
+        
+        <span class="cov8" title="1">queue := make([]*TNode, 0)
+        queue = append(queue, tree.Root)
+
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
+                cur := queue[0]
+                queue = queue[1:]
+                colorMark := "(ч) "
+                if tree.GetColor(cur) == Red </span><span class="cov8" title="1">{
+                        colorMark = "(к) "
+                }</span>
+                <span class="cov8" title="1">fmt.Print(cur.Data, colorMark)
+                if cur.Left != nil </span><span class="cov8" title="1">{
+                        queue = append(queue, cur.Left)
+                }</span>
+                <span class="cov8" title="1">if cur.Right != nil </span><span class="cov8" title="1">{
+                        queue = append(queue, cur.Right)
+                }</span>
+        }
+        <span class="cov8" title="1">fmt.Println()</span>
+}
+
+func (tree *RBTree) PrintTreePretty() <span class="cov8" title="1">{
+        tree.printTreePretty(tree.Root, "", false)
+}</span>
+
+func (tree *RBTree) printTreePretty(node *TNode, prefix string, isLeft bool) <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">colorMark := "🔴"
+        if tree.GetColor(node) == Black </span><span class="cov8" title="1">{
+                colorMark = "⚫"
+        }</span>
+
+        <span class="cov8" title="1">if node.Right != nil </span><span class="cov8" title="1">{
+                tree.printTreePretty(node.Right, prefix+(map[bool]string{true: "│   ", false: "    "}[isLeft]), false)
+        }</span>
+
+        <span class="cov8" title="1">fmt.Print(prefix)
+        fmt.Print(map[bool]string{true: "└── ", false: "┌── "}[isLeft])
+        fmt.Println(node.Data, colorMark)
+
+        if node.Left != nil </span><span class="cov8" title="1">{
+                tree.printTreePretty(node.Left, prefix+(map[bool]string{true: "    ", false: "│   "}[isLeft]), true)
+        }</span>
+}
+
+func (tree *RBTree) GetTreeSize() int <span class="cov8" title="1">{
+        return tree.getTreeSize(tree.Root)
+}</span>
+
+func (tree *RBTree) getTreeSize(node *TNode) int <span class="cov8" title="1">{
+        if node == nil </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">return 1 + tree.getTreeSize(node.Left) + tree.getTreeSize(node.Right)</span>
+}
+
+func (tree *RBTree) GetNodePtr(value int) *TNode <span class="cov8" title="1">{
+        current := tree.Root
+        for current != nil </span><span class="cov8" title="1">{
+                if value == current.Data </span><span class="cov8" title="1">{
+                        return current
+                }</span>
+                <span class="cov8" title="1">if value &lt; current.Data </span><span class="cov8" title="1">{
+                        current = current.Left
+                }</span> else<span class="cov8" title="1"> {
+                        current = current.Right
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (tree *RBTree) TreeToJSON(name string, output map[string]interface{}) <span class="cov8" title="1">{
+    if output["trees"] == nil </span><span class="cov8" title="1">{
+        output["trees"] = make(map[string]interface{})
+    }</span>
+
+    <span class="cov8" title="1">trees := output["trees"].(map[string]interface{})
+    treeData := make(map[string]interface{})
+    treeData["elements"] = make([]interface{}, 0)
+
+    if tree.Root == nil </span><span class="cov8" title="1">{
+        trees[name] = treeData
+        return
+    }</span>
+
+    <span class="cov8" title="1">queue := make([]*TNode, 0)
+    queue = append(queue, tree.Root)
+
+    for len(queue) &gt; 0 </span><span class="cov8" title="1">{
+        current := queue[0]
+        queue = queue[1:]
+        treeData["elements"] = append(treeData["elements"].([]interface{}), current.Data)
+
+        if current.Left != nil </span><span class="cov8" title="1">{
+            queue = append(queue, current.Left)
+        }</span>
+        <span class="cov8" title="1">if current.Right != nil </span><span class="cov8" title="1">{
+            queue = append(queue, current.Right)
+        }</span>
+    }
+
+    <span class="cov8" title="1">trees[name] = treeData</span>
+}</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

@@ -1,0 +1,30 @@
+@startuml open
+
+enum SlotState {
+  EMPTY
+  OCCUPIED
+  DELETED
+}
+
+class OpenSet<T> {
+  - Array<T>* table
+  - Array<SlotState>* state
+  - int size
+  - int count
+  + OpenSet(int sz)
+  + OpenSet(const string& name, const json& input)
+  + ~OpenSet()
+  + findIndex(const T& key) : int
+  + findSlot(const T& key) : int
+  + put(const T& key) : void
+  + find(const T& key) : bool
+  + del(const T& key) : bool
+  + resize(int newSize) : void
+  + print() : void
+  + hash(const T& key) : int
+  + openSetToJSON(const string& name, json& output) : void
+}
+
+OpenSet --> Array : uses
+OpenSet --> SlotState : uses
+@enduml

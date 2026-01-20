@@ -1,0 +1,22 @@
+@startuml array
+
+class Array<T> {
+  - T* head
+  - int len
+  + Array(int size)
+  + Array(const string& name, const json& input)
+  + ~Array()
+  + getLength() : int
+  + isHeadNull() : bool
+  + addToEnd(const T& element) : void
+  + getIndex(int index) : T
+  + replaceIndex(const T& element, int index) : void
+  + addIndex(const T& element, int index) : void
+  + deleteIndex(int index) : void
+  + print() : void
+  + arrayToJSON(const string& name, json& output) : void
+  + serializeArray(int& outSize) : char*
+  + deserializeArray(const char* data, int size) : void
+}
+
+@enduml

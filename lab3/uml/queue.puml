@@ -1,0 +1,27 @@
+@startuml queue
+
+class QNode {
+  - string film
+  - QNode* next
+  + QNode(const string& fil)
+}
+
+class Queue {
+  - QNode* head
+  - QNode* tail
+  + Queue()
+  + Queue(const string& name, const json& input)
+  + ~Queue()
+  + CreateQNode(string key) : QNode*
+  + push(string data) : void
+  + pop() : void
+  + print() : void
+  + front() : string
+  + DeleteQueue() : void
+  + serializeQueue(int& outSize) : char*
+  + deserializeQueue(const char* data, int size) : void
+  + queueToJSON(const string& name, json& output) : void
+}
+
+Queue --> QNode : contains
+@enduml

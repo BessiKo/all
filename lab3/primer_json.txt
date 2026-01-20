@@ -1,0 +1,183 @@
+# Очистка файла
+rm -f data.json
+
+# Создание массива
+./a.out --file data.json --query "CREATE myArray ARRAY"
+
+# Добавление элементов
+./a.out --file data.json --query "MPUSH myArray apple"
+./a.out --file data.json --query "MPUSH myArray banana"
+./a.out --file data.json --query "MPUSH myArray cherry"
+
+# Просмотр
+./a.out --file data.json --query "MPRINT myArray"
+./a.out --file data.json --query "MLEN myArray"
+
+# Получение элементов
+./a.out --file data.json --query "MGET myArray 0"
+./a.out --file data.json --query "MGET myArray 1"
+
+# Удаление по индексу
+./a.out --file data.json --query "MDELINDEX myArray 1"
+
+# Просмотр после удаления
+./a.out --file data.json --query "MPRINT myArray"
+
+# Создание списка
+./a.out --file data.json --query "CREATE myFList FLIST"
+
+# Добавление в начало
+./a.out --file data.json --query "FPUSH myFList first"
+./a.out --file data.json --query "FPUSH myFList second"
+./a.out --file data.json --query "FPUSH myFList third"
+
+# Просмотр
+./a.out --file data.json --query "FPRINT myFList"
+./a.out --file data.json --query "FLEN myFList"
+
+# Получение элементов
+./a.out --file data.json --query "FGET myFList"
+./a.out --file data.json --query "FGETTAIL myFList"
+
+# Поиск
+./a.out --file data.json --query "FSEARCH myFList second"
+
+# Удаление
+./a.out --file data.json --query "FDELHEAD myFList"
+./a.out --file data.json --query "FDELNODE myFList first"
+
+# Создание списка
+./a.out --file data.json --query "CREATE myDList DLIST"
+
+# Добавление элементов
+./a.out --file data.json --query "DPUSH myDList start"
+./a.out --file data.json --query "DPUSHEND myDList end"
+./a.out --file data.json --query "DPUSH myDList middle"
+
+# Просмотр
+./a.out --file data.json --query "DPRINT myDList"
+./a.out --file data.json --query "DLEN myDList"
+
+# Получение элементов
+./a.out --file data.json --query "DGETHEAD myDList"
+./a.out --file data.json --query "DGETTAIL myDList"
+
+# Добавление после элемента
+./a.out --file data.json --query "DADDAFTER myDList middle newMiddle"
+
+# Удаление
+./a.out --file data.json --query "DDELHEAD myDList"
+./a.out --file data.json --query "DDELTAIL myDList"
+
+# Создание стека
+./a.out --file data.json --query "CREATE myStack STACK"
+
+# Добавление элементов
+./a.out --file data.json --query "SPUSH myStack bottom"
+./a.out --file data.json --query "SPUSH myStack middle"
+./a.out --file data.json --query "SPUSH myStack top"
+
+# Просмотр
+./a.out --file data.json --query "SPRINT myStack"
+
+# Просмотр верхнего элемента
+./a.out --file data.json --query "SPEEK myStack"
+
+# Удаление
+./a.out --file data.json --query "SPOP myStack"
+./a.out --file data.json --query "SPRINT myStack"
+
+# Создание очереди
+./a.out --file data.json --query "CREATE myQueue QUEUE"
+
+# Добавление элементов
+./a.out --file data.json --query "QPUSH myQueue first"
+./a.out --file data.json --query "QPUSH myQueue second"
+./a.out --file data.json --query "QPUSH myQueue third"
+
+# Просмотр
+./a.out --file data.json --query "QPRINT myQueue"
+
+# Просмотр первого элемента
+./a.out --file data.json --query "QFRONT myQueue"
+
+# Удаление
+./a.out --file data.json --query "QPOP myQueue"
+./a.out --file data.json --query "QPRINT myQueue"
+
+# Создание дерева
+./a.out --file data.json --query "CREATE myTree TREE"
+
+# Добавление элементов
+./a.out --file data.json --query "TINSERT myTree 50"
+./a.out --file data.json --query "TINSERT myTree 30"
+./a.out --file data.json --query "TINSERT myTree 70"
+./a.out --file data.json --query "TINSERT myTree 20"
+./a.out --file data.json --query "TINSERT myTree 40"
+
+# Просмотр разными способами
+./a.out --file data.json --query "TPRINT myTree"
+./a.out --file data.json --query "TPRINTPRETTY myTree"
+./a.out --file data.json --query "TPRINTWIDTH myTree"
+./a.out --file data.json --query "TPRINTPRE myTree"
+./a.out --file data.json --query "TPRINTPOST myTree"
+
+# Размер дерева
+./a.out --file data.json --query "TSIZE myTree"
+
+# Поиск
+./a.out --file data.json --query "TGET myTree 30"
+./a.out --file data.json --query "TGET myTree 100"
+
+# Удаление
+./a.out --file data.json --query "TDELCOUNT myTree 30"
+./a.out --file data.json --query "TPRINT myTree"
+
+# Создание таблицы
+./a.out --file data.json --query "CREATE myChains CHAINS"
+
+# Добавление элементов
+./a.out --file data.json --query "HPUT myChains apple"
+./a.out --file data.json --query "HPUT myChains banana"
+./a.out --file data.json --query "HPUT myChains cherry"
+
+# Просмотр
+./a.out --file data.json --query "HPRINT myChains"
+
+# Поиск
+./a.out --file data.json --query "HCONTAINS myChains banana"
+./a.out --file data.json --query "HCONTAINS myChains orange"
+
+# Удаление
+./a.out --file data.json --query "HREMOVE myChains banana"
+./a.out --file data.json --query "HPRINT myChains"
+
+# Создание таблицы
+./a.out --file data.json --query "CREATE myOpen OPEN"
+
+# Добавление элементов
+./a.out --file data.json --query "HPUT myOpen apple"
+./a.out --file data.json --query "HPUT myOpen banana"
+./a.out --file data.json --query "HPUT myOpen cherry"
+
+# Просмотр
+./a.out --file data.json --query "HPRINT myOpen"
+
+# Поиск
+./a.out --file data.json --query "HCONTAINS myOpen banana"
+./a.out --file data.json --query "HCONTAINS myOpen orange"
+
+# Удаление
+./a.out --file data.json --query "HREMOVE myOpen banana"
+./a.out --file data.json --query "HPRINT myOpen"
+
+# Удаление всех созданных структур
+./a.out --file data.json --query "MDEL myArray"
+./a.out --file data.json --query "FDEL myFList"
+./a.out --file data.json --query "DDEL myDList"
+./a.out --file data.json --query "SDEL myStack"
+./a.out --file data.json --query "QDEL myQueue"
+./a.out --file data.json --query "TDEL myTree"
+./a.out --file data.json --query "HDEL myChains"
+./a.out --file data.json --query "HDEL myOpen"
+

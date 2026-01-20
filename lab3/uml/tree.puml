@@ -1,0 +1,47 @@
+@startuml tree
+
+enum Color {
+  Red
+  Black
+}
+
+class TNode {
+  - int Data
+  - Color color
+  - TNode* Parent
+  - TNode* Left
+  - TNode* Right
+}
+
+class RBTree {
+  - TNode* root
+  + RBTree()
+  + RBTree(const string& name, const json& input)
+  + ~RBTree()
+  + GetColor(TNode* node) : Color
+  + SetColor(TNode* node, Color color) : void
+  + RotateLeft(TNode* node) : void
+  + RotateRight(TNode* node) : void
+  + FixInsertRBTree(TNode* node) : void
+  + Transplant(TNode* u, TNode* v) : void
+  + MinValueNode(TNode* node) : TNode*
+  + FindNode(int data) : TNode*
+  + FixDeleteRBTree(TNode* x) : void
+  + InsertValue(int value) : void
+  + DeleteValue(int data) : void
+  + IsFind(int data) : bool
+  + MergeTrees(const RBTree& sourceTree) : void
+  + PreoderPrint() : void
+  + InorderPrint() : void
+  + PostorderPrint() : void
+  + PrintWidth() : void
+  + PrintTreePretty() : void
+  + serializeTree(int& outSize) : char*
+  + deserializeTree(const char* data, int size) : void
+  + GetTreeSize() : int
+  + treeToJSON(const string& name, json& output) : void
+}
+
+RBTree --> TNode : contains
+TNode --> Color : has
+@enduml

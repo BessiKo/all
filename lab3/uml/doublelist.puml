@@ -1,0 +1,34 @@
+@startuml doublelist
+
+class DNode {
+  - string street
+  - DNode* prev
+  - DNode* next
+}
+
+class DoubleList {
+  - DNode* head
+  - DNode* tail
+  + DoubleList()
+  + ~DoubleList()
+  + CreateDL(string keyBegin) : void
+  + AddBegin(string key) : void
+  + AddEnd(string key) : void
+  + print() : void
+  + GetHead() : string
+  + GetTail() : string
+  + GetLength() : int
+  + SearchNode(const string& name) : bool
+  + DeleteHead() : void
+  + DeleteTail() : void
+  + DeleteNode(const string& name) : void
+  + Delete() : void
+  + AddAfter(const string& targetValue, const string& newValue) : void
+  + AddBefore(const string& targetValue, const string& newValue) : void
+  + serializeDoubleList(int& outSize) : char*
+  + deserializeDoubleList(const char* data, int size) : void
+  + doubleListToJSON(const string& name, json& output) : void
+}
+
+DoubleList --> DNode : contains
+@enduml

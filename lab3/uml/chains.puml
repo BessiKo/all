@@ -1,0 +1,21 @@
+@startuml chains
+
+class Set<T> {
+  - Array<ForwardList>* buckets
+  - int size
+  - int count
+  + Set(int sz)
+  + Set(const string& name, const json& input)
+  + ~Set()
+  + contains(const string& key) : bool
+  + put(const string& key) : void
+  + del(const string& key) : bool
+  + resize(int newSize) : void
+  + print() : void
+  + hash(const string& key) : int
+  + setToJSON(const string& name, json& output) : void
+}
+
+Set --> Array : uses
+Array --> ForwardList : contains
+@enduml

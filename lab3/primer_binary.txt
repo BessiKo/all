@@ -1,0 +1,166 @@
+# Создание
+./a.out --file data.bin --query "CREATE myarr ARRAY"
+
+# Добавление элементов
+./a.out --file data.bin --query "MPUSH myarr 'apple'"
+./a.out --file data.bin --query "MPUSH myarr banana"
+./a.out --file data.bin --query "MPUSH myarr 'cherry pie'"
+
+# Получение по индексу
+./a.out --file data.bin --query "MGET myarr 0"      # → apple
+./a.out --file data.bin --query "MGET myarr 2"      # → cherry pie
+
+# Длина
+./a.out --file data.bin --query "MLEN myarr"        # → 3
+
+# Печать
+./a.out --file data.bin --query "MPRINT myarr"
+
+# Удаление по индексу
+./a.out --file data.bin --query "MDELINDEX myarr 1" # удаляет banana
+
+# Удаление всей структуры
+./a.out --file data.bin --query "MDEL myarr"
+
+# Создание
+./a.out --file data.bin --query "CREATE myflist FLIST"
+
+# Добавление в начало
+./a.out --file data.bin --query "FPUSH myflist alpha"
+./a.out --file data.bin --query "FPUSH myflist beta"
+
+# Длина
+./a.out --file data.bin --query "FLEN myflist"      # → 2
+
+# Получить голову
+./a.out --file data.bin --query "FGET myflist"      # → beta (последний добавленный)
+
+# Печать
+./a.out --file data.bin --query "FPRINT myflist"
+
+# Удаление
+./a.out --file data.bin --query "FDEL myflist"
+
+# Создание
+./a.out --file data.bin --query "CREATE mydlist DLIST"
+
+# Добавление в начало
+./a.out --file data.bin --query "DPUSH mydlist one"
+./a.out --file data.bin --query "DPUSH mydlist two"
+
+# Длина
+./a.out --file data.bin --query "DLEN mydlist"
+
+# Голова
+./a.out --file data.bin --query "DGETHEAD mydlist"  # → two
+
+# Печать
+./a.out --file data.bin --query "DPRINT mydlist"
+
+# Удаление
+./a.out --file data.bin --query "DDEL mydlist"
+
+# Создание
+./a.out --file data.bin --query "CREATE mystack STACK"
+
+# Добавление (push)
+./a.out --file data.bin --query "SPUSH mystack X"
+./a.out --file data.bin --query "SPUSH mystack Y"
+
+# Вершина стека (peek)
+./a.out --file data.bin --query "SPEEK mystack"     # → Y
+
+# Удаление (pop)
+./a.out --file data.bin --query "SPOP mystack"      # удаляет Y
+
+# Печать
+./a.out --file data.bin --query "SPRINT mystack"
+
+# Удаление стека
+./a.out --file data.bin --query "SDEL mystack"
+
+# Создание
+./a.out --file data.bin --query "CREATE myqueue QUEUE"
+
+# Добавление (push)
+./a.out --file data.bin --query "QPUSH myqueue first"
+./a.out --file data.bin --query "QPUSH myqueue second"
+
+# Первый элемент (front)
+./a.out --file data.bin --query "QFRONT myqueue"    # → first
+
+# Удаление (pop)
+./a.out --file data.bin --query "QPOP myqueue"      # удаляет first
+
+# Печать
+./a.out --file data.bin --query "QPRINT myqueue"
+
+# Удаление очереди
+./a.out --file data.bin --query "QDEL myqueue"
+
+# Создание
+./a.out --file data.bin --query "CREATE mytree TREE"
+
+# Вставка
+./a.out --file data.bin --query "TINSERT mytree 42"
+./a.out --file data.bin --query "TINSERT mytree 10"
+./a.out --file data.bin --query "TINSERT mytree 77"
+
+# Проверка наличия
+./a.out --file data.bin --query "TGET mytree 42"    # → true
+./a.out --file data.bin --query "TGET mytree 99"    # → false
+
+# Размер
+./a.out --file data.bin --query "TSIZE mytree"      # → 3
+
+# Печать (in-order)
+./a.out --file data.bin --query "TPRINT mytree"     # → 10 42 77
+
+# Удаление
+./a.out --file data.bin --query "TDELCOUNT mytree 42"
+
+# Удаление всей структуры
+./a.out --file data.bin --query "TDEL mytree"
+
+# Создание
+./a.out --file data.bin --query "CREATE mychains CHAINS"
+
+# Добавление
+./a.out --file data.bin --query "HPUT mychains apple"
+./a.out --file data.bin --query "HPUT mychains banana"
+./a.out --file data.bin --query "HPUT mychains 'hello world'"
+
+# Проверка наличия
+./a.out --file data.bin --query "HCONTAINS mychains apple"      # → true
+./a.out --file data.bin --query "HCONTAINS mychains grape"      # → false
+
+# Удаление
+./a.out --file data.bin --query "HREMOVE mychains banana"
+
+# Печать
+./a.out --file data.bin --query "HPRINT mychains"
+
+# Удаление всей таблицы
+./a.out --file data.bin --query "HDEL mychains"
+
+# Создание
+./a.out --file data.bin --query "CREATE myopen OPEN"
+
+# Добавление
+./a.out --file data.bin --query "HPUT myopen cat"
+./a.out --file data.bin --query "HPUT myopen dog"
+./a.out --file data.bin --query "HPUT myopen 'a b c'"
+
+# Проверка наличия
+./a.out --file data.bin --query "HCONTAINS myopen dog"          # → true
+./a.out --file data.bin --query "HCONTAINS myopen bird"         # → false
+
+# Удаление
+./a.out --file data.bin --query "HREMOVE myopen cat"
+
+# Печать
+./a.out --file data.bin --query "HPRINT myopen"
+
+# Удаление всей таблицы
+./a.out --file data.bin --query "HDEL myopen"
+
